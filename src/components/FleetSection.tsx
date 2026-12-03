@@ -24,13 +24,7 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FCF9EE] dark:bg-[#1E232A] border border-[#EFE2B0] dark:border-[#2A313A] text-[#705007] dark:text-[#C5A059] text-xs uppercase tracking-wider font-semibold">
-            <span className="material-symbols-outlined text-[16px]">
-              verified
-            </span>
-            Armada Siap Pakai &amp; Berasuransi
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+          <h2 className="font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-[42px]">
             Pilihan Armada Terpopuler
           </h2>
           <p className="text-[#475569] dark:text-[#94A3B8] text-sm sm:text-base max-w-xl font-normal leading-relaxed">

@@ -1,96 +1,82 @@
-import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Star } from 'lucide-react';
+import { getPublishedTestimonials } from '../services/testimonialService';
+import { Card } from './ui';
+import { PublicReveal } from './PublicReveal';
 
-export const Testimonials: React.FC = () => {
-  const reviews = [
-    {
-      initials: 'BW',
-      name: 'Bambang Wibisono',
-      role: 'Corporate Director, Jakarta',
-      comment:
-        'Sewa Innova Zenix untuk kunjungan dinas kementerian di Bali selama 4 hari. Driver Mas Wayan sangat ramah, selalu on-time, dan mobilnya wangi seperti keluar dari showroom. Sangat rekomen untuk level eksekutif!',
-    },
-    {
-      initials: 'SA',
-      name: 'dr. Sarah Anindita',
-      role: 'Liburan Keluarga, Surabaya',
-      comment:
-        'Paket Tour Bromo Midnight kemarin juara banget! Jeep datang tepat waktu di hotel Malang, guide mas Rizky sigap bantuin foto keluarga di Pasir Berbisik. Hasil dokumentasinya keren-keren. Liburan tanpa pusing!',
-    },
-    {
-      initials: 'DA',
-      name: 'Dimas Anggoro',
-      role: 'Solo Traveler, Bandung',
-      comment:
-        'Proses lepas kunci Avanza di Bandara YIA Yogyakarta super gampang. Verifikasi KTP cepat, serah terima kunci cuma 10 menit langsung bisa jalan ke Borobudur. CS WhatsApp ramah dan fast respon walau dihubungi malam.',
-    },
-  ];
+export function Testimonials() {
+  const { data: reviews = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ['published-testimonials'],
+    queryFn: getPublishedTestimonials,
+  });
 
   return (
-    <section
-      className="py-24 bg-[#F5F2EA]/60 dark:bg-[#161B21] border-y border-[#E9DFCE] dark:border-[#2A313A] transition-colors duration-250"
-      id="testimoni"
-    >
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FCF9EE] dark:bg-[#1E232A] border border-[#EFE2B0] dark:border-[#3D3728] text-[#705007] dark:text-[#C5A059] text-xs uppercase tracking-wider font-semibold">
-            <span className="material-symbols-outlined text-[16px]">
-              rate_review
-            </span>
-            Ulasan Pengguna Asli
+    <section id="testimoni" className="bg-background py-16 md:py-24">
+      <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
+        <PublicReveal>
+          <div className="mb-8 md:mb-10">
+            <h2 className="mb-4 font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-[42px]">Cerita dari Para Traveler</h2>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
-            Apa Kata Klien Kami?
-          </h2>
-          <p className="text-[#475569] dark:text-[#94A3B8] text-sm sm:text-base font-normal leading-relaxed">
-            Kepercayaan dari ribuan keluarga, profesional, dan institusi yang telah menjelajahi nusantara bersama kami.
-          </p>
-        </div>
+        </PublicReveal>
 
-        {/* 3 Review Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {reviews.map((rev, index) => (
-            <div
-              key={index}
-              className="bg-white dark:bg-[#1E232A] p-6 rounded-2xl border border-[#E9DFCE] dark:border-[#2A313A] shadow-[0_2px_14px_rgba(30,41,59,0.04),0_0_0_1px_rgba(233,223,206,0.75)] dark:shadow-subtle-card flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                {/* 5 Stars */}
-                <div className="flex text-amber-400 dark:text-[#C5A059] gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <span
-                      key={i}
-                      className="material-symbols-outlined text-[20px]"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      star
-                    </span>
-                  ))}
-                </div>
-
-                <p className="text-sm sm:text-base text-[#334155] dark:text-[#CBD5E1] italic leading-relaxed font-normal">
-                  "{rev.comment}"
-                </p>
-              </div>
-
-              {/* Author Info */}
-              <div className="pt-6 mt-6 border-t border-[#EFE9DE] dark:border-[#2A313A] flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#F7F2D8] dark:bg-[#161B21] border border-[#E4CE83] dark:border-[#3D3728] text-[#705007] dark:text-[#C5A059] flex items-center justify-center font-bold text-sm shrink-0 font-outfit">
-                  {rev.initials}
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] font-outfit">
-                    {rev.name}
-                  </h4>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                    {rev.role}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid auto-cols-[85%] grid-flow-col gap-4 overflow-hidden md:grid-flow-row md:auto-cols-auto md:grid-cols-3 md:gap-6" aria-label="Memuat testimoni" aria-busy="true">
+            {Array.from({ length: 3 }, (_, index) => <TestimonialSkeleton key={index} />)}
+          </div>
+        ) : isError ? (
+          <Card className="flex flex-col items-start gap-3">
+            <p className="text-body-m text-foreground">Testimoni belum dapat dimuat. Silakan coba kembali.</p>
+            <button type="button" className="min-h-11 text-label font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => void refetch()}>Coba lagi</button>
+          </Card>
+        ) : reviews.length === 0 ? (
+          <Card className="border-dashed py-12">
+            <h3 className="font-heading text-h4 text-foreground">Belum ada testimoni</h3>
+            <p className="mt-2 text-body-s text-muted-foreground">Ulasan pelanggan akan tampil di sini setelah dipublikasikan.</p>
+          </Card>
+        ) : (
+          <div className="grid auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto pb-3 snap-x snap-mandatory md:grid-flow-row md:auto-cols-auto md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0" aria-label="Testimoni pelanggan">
+            {reviews.map((review, index) => (
+              <PublicReveal key={review.id} delay={index * 75} className="min-w-0 snap-start">
+                <Card padding="none" className="flex h-full min-w-0 flex-col">
+                  <div className="flex flex-1 flex-col gap-5 p-6">
+                    <div className="flex gap-1" aria-label={`Rating ${review.rating} dari 5`}>
+                      {Array.from({ length: 5 }, (_, starIndex) => (
+                        <Star key={starIndex} aria-hidden="true" className={`size-4 ${starIndex < review.rating ? 'fill-star text-star' : 'text-border-strong'}`} strokeWidth={1.5} />
+                      ))}
+                    </div>
+                    <p className="text-body-m text-foreground">“{review.review_text}”</p>
+                    <div className="mt-auto flex items-center gap-3 border-t border-border pt-4">
+                      <div aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle font-body text-label font-semibold text-primary">
+                        {getInitials(review.customer_name)}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-label text-foreground">{review.customer_name}</h3>
+                        <p className="truncate text-caption text-muted-foreground">Trip: {review.trip_taken}</p>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              </PublicReveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
-};
+}
+
+function TestimonialSkeleton() {
+  return (
+    <Card padding="none" className="min-h-[280px] animate-pulse">
+      <div className="space-y-5 p-6">
+        <div className="h-4 w-24 rounded-sm bg-subtle" />
+        <div className="h-24 rounded-sm bg-subtle" />
+        <div className="h-12 rounded-sm bg-subtle" />
+      </div>
+    </Card>
+  );
+}
+
+function getInitials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
+}

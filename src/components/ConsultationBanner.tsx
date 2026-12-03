@@ -1,45 +1,128 @@
-import React from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Copy, Instagram, MapPin, MessageCircle, Wallet } from 'lucide-react';
+import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
+import { useToast } from './admin/ToastContext';
+import { Button, Card } from './ui';
+import { PublicReveal } from './PublicReveal';
+import { formatWhatsAppDisplay } from '../lib/format';
 
-export const ConsultationBanner: React.FC = () => {
+export function ConsultationBanner() {
+  const { data: settings, isLoading, isError, refetch } = usePublicSettings();
+  const { showToast } = useToast();
+  const [copied, setCopied] = useState(false);
+  const whatsappUrl = getWhatsAppUrl(settings?.whatsapp_number, 'Halo Hadi Trip, saya ingin merencanakan perjalanan wisata.');
+  const instagramUrl = settings?.instagram_url?.trim() || '';
+  const hasInstagramLink = Boolean(
+    instagramUrl && !/^https?:\/\/(?:www\.)?instagram\.com\/?$/i.test(instagramUrl),
+  );
+  const contactItems = [
+    { icon: MapPin, label: 'Alamat kantor', value: settings?.office_address || 'Informasi alamat belum tersedia.' },
+    { icon: MessageCircle, label: 'WhatsApp', value: formatWhatsAppDisplay(settings?.whatsapp_number) },
+    ...(hasInstagramLink ? [{ icon: Instagram, label: 'Instagram', value: instagramUrl }] : []),
+  ];
+
+  const copyBankDetails = async () => {
+    if (!settings?.bank_info) return;
+    try {
+      await navigator.clipboard.writeText(settings.bank_info);
+      setCopied(true);
+      showToast('Informasi pembayaran berhasil disalin.');
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      showToast('Informasi pembayaran tidak dapat disalin.', 'error');
+    }
+  };
+
   return (
-    <section className="max-w-7xl mx-auto px-6 lg:px-12 -mb-16 relative z-20">
-      <div className="bg-gradient-to-br from-[#FAF6ED] via-[#F4EDE0] to-[#EBE2D0] dark:bg-gradient-to-br dark:from-[#1E232A] dark:via-[#1A1F26] dark:to-[#161B21] border border-[#E4CE83] dark:border-[#3D3728] text-[#0F172A] dark:text-[#E2E8F0] rounded-3xl p-8 md:p-12 shadow-[0_10px_30px_-5px_rgba(212,175,55,0.15)] dark:shadow-glow-warm relative overflow-hidden transition-colors duration-250">
-        {/* Ambient Warm Ray */}
-        <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-[#E4CE83]/30 dark:bg-[#C5A059]/10 rounded-full blur-3xl pointer-events-none"></div>
+    <section id="kontak" className="bg-background py-16 md:py-24">
+      <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
+        <div className="grid grid-cols-1 items-start gap-8 rounded-3xl border border-border bg-surface p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
+          <PublicReveal>
+            <div className="flex flex-col items-start gap-5">
+              <div>
+                <h2 className="mb-3 font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-[42px]">Rencanakan Perjalanan dengan Yakin</h2>
+                <p className="max-w-prose text-body-m text-muted-foreground">Konsultasikan rute dan budget secara gratis via WhatsApp. Kami bantu menyusun itinerary yang jelas dan memberikan rincian harga transparan tanpa biaya tersembunyi sebelum Anda memesan.</p>
+              </div>
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                <Button size="lg" onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}>
+                  <MessageCircle aria-hidden="true" className="size-4" />
+                  Konsultasi Gratis via WhatsApp
+                </Button>
+                {hasInstagramLink ? (
+                  <Button size="lg" variant="outline" onClick={() => window.open(instagramUrl, '_blank', 'noopener,noreferrer')}>
+                    <Instagram aria-hidden="true" className="size-4" />
+                    Instagram
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          </PublicReveal>
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-between">
-          <div className="lg:col-span-8 space-y-3">
-            <span className="px-3.5 py-1 rounded-full bg-[#EFE2B0] dark:bg-[#161B21] border border-[#E4CE83] dark:border-[#3D3728] text-[#4D3605] dark:text-[#C5A059] text-xs font-bold inline-block">
-              Konsultasi Rute Gratis
-            </span>
-            <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
-              Butuh Rekomendasi Sewa Mobil atau Custom Rute Wisata?
-            </h2>
-            <p className="text-sm sm:text-base text-[#334155] dark:text-[#94A3B8] max-w-xl font-normal leading-relaxed">
-              Tim support 24 jam kami siap menyusun estimasi rute paling efisien, ketersediaan unit terbaru, dan penawaran harga terbaik untuk kebutuhan Anda.
-            </p>
-          </div>
+          <PublicReveal delay={75}>
+          <div className="space-y-4">
+            {isLoading ? (
+              <ContactSkeleton />
+            ) : isError ? (
+              <Card className="flex flex-col items-start gap-3">
+                <p className="text-body-s text-muted-foreground">Informasi kontak belum dapat dimuat.</p>
+                <Button variant="outline" size="sm" onClick={() => void refetch()}>Coba lagi</Button>
+              </Card>
+            ) : (
+              <Card className="space-y-4">
+                {contactItems.map(({ icon: Icon, label, value }, index) => (
+                  <div key={label}>
+                    {index > 0 ? <div className="mb-4 border-t border-border" /> : null}
+                    <div className="flex items-start gap-3">
+                      <Icon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" strokeWidth={1.5} />
+                      <div className="min-w-0">
+                        <p className="text-caption text-tertiary-foreground">{label}</p>
+                        {label === 'Instagram' && hasInstagramLink ? (
+                          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="break-all text-body-m text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{value}</a>
+                        ) : label === 'WhatsApp' && settings?.whatsapp_number ? (
+                          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="break-words text-body-m text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{value}</a>
+                        ) : (
+                          <p className="whitespace-pre-line break-words text-body-m text-foreground">{value}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </Card>
+            )}
 
-          <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-end">
-            <a
-              className="px-6 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#C59E30] hover:to-[#9E7307] text-white dark:text-[#12161A] text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all text-center cursor-pointer"
-              href="https://wa.me/6281234567890?text=Halo%20Admin%20Nusantara%20Trans,%20saya%20ingin%20konsultasi%20rekomendasi%20sewa%20mobil%20atau%20rute%20wisata."
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span className="material-symbols-outlined text-[20px]">chat</span>
-              <span>Hubungi Admin WhatsApp</span>
-            </a>
-            <a
-              className="px-6 py-4 rounded-xl bg-white/80 hover:bg-white dark:bg-[#161B21] dark:hover:bg-[#252C36] text-[#0F172A] dark:text-[#E2E8F0] text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 border border-[#E4CE83] dark:border-[#2A313A] shadow-xs transition-all text-center cursor-pointer"
-              href="tel:+6281234567890"
-            >
-              <span className="material-symbols-outlined text-[20px] text-[#8F6705] dark:text-[#C5A059]">call</span>
-              <span>Telepon Call Center</span>
-            </a>
+            <Card padding="md" className="bg-subtle">
+              <div className="flex items-center gap-3">
+                <Wallet aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.5} />
+                <h3 className="font-heading text-h4 text-foreground">Info Pembayaran</h3>
+              </div>
+              {isLoading ? (
+                <div aria-label="Memuat informasi pembayaran" className="mt-4 h-12 animate-pulse rounded-sm bg-background" />
+              ) : (
+                <>
+                  <p className="mt-4 whitespace-pre-line break-words text-body-m text-muted-foreground">{settings?.bank_info || 'Informasi pembayaran belum tersedia.'}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">Transfer DP dilakukan setelah admin mengonfirmasi jadwal Anda melalui WhatsApp atau proses booking.</p>
+                  {settings?.bank_info ? (
+                    <Button variant="ghost" size="sm" className="mt-3" onClick={() => void copyBankDetails()}>
+                      <Copy aria-hidden="true" className="size-4" />
+                      {copied ? 'Tersalin' : 'Salin'}
+                    </Button>
+                  ) : null}
+                </>
+              )}
+            </Card>
           </div>
+          </PublicReveal>
         </div>
       </div>
     </section>
   );
-};
+}
+
+function ContactSkeleton() {
+  return (
+    <Card aria-label="Memuat informasi kontak" className="animate-pulse space-y-6">
+      {Array.from({ length: 3 }, (_, index) => <div key={index} className="space-y-2"><div className="h-3 w-24 rounded-sm bg-subtle" /><div className="h-5 w-3/4 rounded-sm bg-subtle" /></div>)}
+    </Card>
+  );
+}

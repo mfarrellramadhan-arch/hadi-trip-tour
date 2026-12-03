@@ -1,166 +1,143 @@
-import React from 'react';
-import { TourPackage } from '../data/toursData';
+import { Check, Clock3, MapPin, X } from 'lucide-react';
+import type { TourPackageWithGalleries, ItineraryDay, PackageFacilities } from '../services/packageService';
+import { formatRupiah } from '../lib/format';
+import { Badge, Button, Card, Modal } from './ui';
 
 interface TourModalProps {
-  tour: TourPackage | null;
+  tour: TourPackageWithGalleries | null;
   isOpen: boolean;
   onClose: () => void;
+  onBookNow: (tour: TourPackageWithGalleries) => void;
 }
 
-export const TourModal: React.FC<TourModalProps> = ({ tour, isOpen, onClose }) => {
+export function TourModal({ tour, isOpen, onClose, onBookNow }: TourModalProps) {
   if (!isOpen || !tour) return null;
 
-  const handleBookViaWhatsApp = () => {
-    const message = `Halo Hadi Trip, saya ingin memesan *${tour.title}* (${tour.durationBadge}):
-*Harga*: ${tour.priceFormatted} / Pax
-*Asal Keberangkatan*: ${tour.departure}
-
-Mohon informasi ketersediaan tanggal keberangkatan dan prosedur booking. Terima kasih!`;
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/6281234567890?text=${encoded}`, '_blank');
-    onClose();
-  };
+  const facilities = normalizeFacilities(tour.facilities);
+  const itinerary = normalizeItinerary(tour.itinerary);
+  const hasDiscount = tour.discount_price !== null && tour.discount_price < tour.price;
+  const displayPrice = hasDiscount ? tour.discount_price as number : tour.price;
+  const galleries = [...tour.package_galleries].sort((a, b) => a.sort_order - b.sort_order);
+  const photos = [tour.thumbnail_url, ...galleries.map((gallery) => gallery.image_url)].filter((url): url is string => Boolean(url));
+  const fallbackImage = '/images/figma/figma-public-hero.png';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
-      <div className="bg-white dark:bg-[#181C22] text-[#0F172A] dark:text-[#F1F5F9] rounded-3xl border border-[#E9DFCE] dark:border-[#2A313A] shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-5 right-5 w-9 h-9 z-10 rounded-full bg-[#FAF9F5] dark:bg-[#1E232B] hover:bg-[#FCF9EE] dark:hover:bg-[#262015] border border-[#E9DFCE] dark:border-[#282E38] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[20px]">close</span>
-        </button>
-
-        {/* Hero Visual */}
-        <div className="relative h-64 rounded-2xl overflow-hidden mb-6 border border-[#EFE9DE] dark:border-[#282E38]">
-          <img
-            src={tour.imageUrl}
-            alt={tour.title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/assets/aistudio/Image_1_936f7feb.jpeg';
-            }}
-          />
-          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 dark:bg-[#181C22]/90 backdrop-blur-sm text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] border border-[#E9DFCE] dark:border-[#282E38]">
-            {tour.durationBadge}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={tour.title}
+      description={`${tour.destination} · ${tour.duration_days} hari`}
+      size="lg"
+      className="sm:max-w-[1120px]"
+      closeLabel="Tutup detail paket"
+      footer={(
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-caption text-muted-foreground">Harga per orang</p>
+            {hasDiscount ? <p className="text-body-s text-tertiary-foreground line-through tabular-nums">{formatRupiah(tour.price)}</p> : null}
+            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">{formatRupiah(displayPrice)}</p>
           </div>
-          <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/60 backdrop-blur-md text-white flex justify-between items-center">
-            <div>
-              <span className="text-[10px] text-amber-300 uppercase tracking-wider block">
-                {tour.departure}
-              </span>
-              <span className="font-serif text-lg font-bold">{tour.title}</span>
-            </div>
-            <div className="text-right">
-              <span className="text-[10px] text-slate-300 block">Mulai dari</span>
-              <span className="font-serif text-xl font-bold text-[#D4AF37]">
-                {tour.priceFormatted}
-              </span>
-            </div>
+          <Button size="md" className="sm:h-[52px] sm:px-7" onClick={() => onBookNow(tour)}>
+            <span className="sm:hidden">Pesan</span>
+            <span className="hidden sm:inline">Pesan Sekarang</span>
+          </Button>
+        </div>
+      )}
+    >
+      <div className="space-y-8">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:row-span-2 sm:aspect-auto sm:min-h-[360px]">
+            <img src={photos[0] || fallbackImage} alt={tour.title} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
+            {tour.is_featured ? <Badge variant="featured" className="absolute left-4 top-4">Unggulan</Badge> : null}
           </div>
+          {photos.slice(1, 3).map((photo, index) => (
+            <div key={`${tour.id}-gallery-${index}`} className="relative hidden aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:block">
+              <img src={photo} alt={`${tour.title}, foto ${index + 2}`} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
+            </div>
+          ))}
         </div>
 
-        {/* Overview & Highlights */}
-        <div className="space-y-6">
-          <div>
-            <h4 className="text-xs uppercase tracking-wider font-bold text-[#8F6705] dark:text-[#C5A059] mb-1.5">
-              Highlight Destinasi
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              {tour.highlights.map((h, i) => (
-                <div key={i} className="flex items-start gap-2 p-2.5 rounded-xl bg-[#FAF9F5] dark:bg-[#1E232B] border border-[#EFE9DE] dark:border-[#282E38]">
-                  <span className="material-symbols-outlined text-[16px] text-[#B8860B] dark:text-[#C5A059] shrink-0 mt-0.5">
-                    star
-                  </span>
-                  <span>{h}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Itinerary Steps */}
-          <div>
-            <h4 className="text-xs uppercase tracking-wider font-bold text-[#8F6705] dark:text-[#C5A059] mb-3">
-              Rencana Perjalanan (Itinerary)
-            </h4>
-            <div className="space-y-3">
-              {tour.itinerary.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-2xl bg-[#FAF9F5] dark:bg-[#1E232B] border border-[#EFE9DE] dark:border-[#282E38]"
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FCF9EE] dark:bg-[#262015] border border-[#EFE2B0] dark:border-[#544626] text-xs font-bold text-[#705007] dark:text-[#C5A059]">
-                      {step.day}
-                    </span>
-                    <h5 className="font-bold text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9]">
-                      {step.title}
-                    </h5>
-                  </div>
-                  <ul className="text-xs text-[#475569] dark:text-[#94A3B8] space-y-1.5 pl-2">
-                    {step.activities.map((act, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <span className="text-[#B8860B] font-bold">•</span>
-                        <span>{act}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Inclusions & Exclusions */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <h4 className="text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                Sudah Termasuk (Inclusions)
-              </h4>
-              <ul className="text-xs text-[#475569] dark:text-[#94A3B8] space-y-1 list-disc list-inside">
-                {tour.inclusions.map((inc, i) => (
-                  <li key={i}>{inc}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-xs uppercase tracking-wider font-bold text-rose-700 dark:text-rose-400 mb-2 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[16px]">cancel</span>
-                Belum Termasuk (Exclusions)
-              </h4>
-              <ul className="text-xs text-[#475569] dark:text-[#94A3B8] space-y-1 list-disc list-inside">
-                {tour.exclusions.map((exc, i) => (
-                  <li key={i}>{exc}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Action button */}
-          <div className="pt-4 border-t border-[#EFE9DE] dark:border-[#282E38] flex items-center justify-between gap-4">
-            <div>
-              <span className="text-xs text-[#64748B] dark:text-[#94A3B8] block">
-                Harga per Orang (Pax)
-              </span>
-              <div className="font-serif text-3xl font-bold text-[#B8860B] dark:text-[#C5A059]">
-                {tour.priceFormatted}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(240px,0.6fr)]">
+          <div className="min-w-0 space-y-8">
+            <section className="space-y-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body-s text-muted-foreground">
+                <span className="inline-flex items-center gap-2"><MapPin aria-hidden="true" className="size-4 text-primary" />{tour.destination}</span>
+                <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-primary" />{tour.duration_days} hari</span>
               </div>
-            </div>
+              {tour.summary ? <p className="max-w-prose text-body-m text-muted-foreground">{tour.summary}</p> : null}
+            </section>
 
-            <button
-              type="button"
-              onClick={handleBookViaWhatsApp}
-              className="px-6 py-3.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#C59E30] hover:to-[#9E7307] text-white font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[18px]">chat</span>
-              <span>Pesan via WhatsApp</span>
-            </button>
+            {itinerary.length > 0 ? (
+              <section className="space-y-4">
+                <div>
+                  <p className="text-caption font-semibold uppercase tracking-[0.04em] text-primary">Rencana perjalanan</p>
+                  <h3 className="mt-1 font-heading text-h4 text-foreground">Itinerary</h3>
+                </div>
+                <div className="space-y-3">
+                  {itinerary.map((step, index) => <ItineraryCard key={`${step.day}-${index}`} step={step} />)}
+                </div>
+              </section>
+            ) : null}
           </div>
+
+          {(facilities.include.length > 0 || facilities.exclude.length > 0) ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {facilities.include.length ? <FacilityList title="Sudah Termasuk" items={facilities.include} included /> : null}
+              {facilities.exclude.length ? <FacilityList title="Belum Termasuk" items={facilities.exclude} /> : null}
+            </div>
+          ) : null}
         </div>
       </div>
-    </div>
+    </Modal>
   );
-};
+}
+
+function ItineraryCard({ step }: { step: ItineraryDay }) {
+  return (
+    <Card padding="sm" className="flex gap-4">
+      <Badge variant="neutral" className="shrink-0">Hari {step.day}</Badge>
+      <div className="min-w-0 space-y-2">
+        <h4 className="font-heading text-label text-foreground">{step.title}</h4>
+        <ul className="space-y-2 text-body-s text-muted-foreground">
+          {step.activities.map((activity, index) => <li key={`${step.day}-activity-${index}`} className="flex items-start gap-2"><span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-primary" />{activity}</li>)}
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
+function FacilityList({ title, items, included = false }: { title: string; items: string[]; included?: boolean }) {
+  return (
+    <Card padding="sm">
+      <h3 className="font-heading text-label text-foreground">{title}</h3>
+      <ul className="mt-3 space-y-2">
+        {items.map((item, index) => (
+          <li key={`${title}-${index}`} className="flex items-start gap-2 text-body-s text-muted-foreground">
+            {included ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success-fg" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger-fg" />}
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function normalizeFacilities(value: TourPackageWithGalleries['facilities']): PackageFacilities {
+  if (!value || Array.isArray(value) || typeof value !== 'object') return { include: [], exclude: [] };
+  const facilities = value as { include?: unknown; exclude?: unknown };
+  return {
+    include: Array.isArray(facilities.include) ? facilities.include.filter((item): item is string => typeof item === 'string') : [],
+    exclude: Array.isArray(facilities.exclude) ? facilities.exclude.filter((item): item is string => typeof item === 'string') : [],
+  };
+}
+
+function normalizeItinerary(value: TourPackageWithGalleries['itinerary']): ItineraryDay[] {
+  if (!Array.isArray(value)) return [];
+  return value.reduce<ItineraryDay[]>((days, item) => {
+    if (!item || Array.isArray(item) || typeof item !== 'object') return days;
+    const candidate = item as { day?: unknown; title?: unknown; activities?: unknown };
+    if (typeof candidate.day !== 'number' || typeof candidate.title !== 'string' || !Array.isArray(candidate.activities)) return days;
+    days.push({ day: candidate.day, title: candidate.title, activities: candidate.activities.filter((activity): activity is string => typeof activity === 'string') });
+    return days;
+  }, []);
+}

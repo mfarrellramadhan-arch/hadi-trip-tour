@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Vehicle } from '../data/fleetData';
 import { PICKUP_LOCATIONS } from '../data/toursData';
+import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 
 interface BookingModalProps {
   vehicle: Vehicle | null;
@@ -21,6 +22,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   initialDays = 3,
   initialLocationCode = 'DPS',
 }) => {
+  const { data: settings } = usePublicSettings();
   if (!isOpen || !vehicle) return null;
 
   // Pricing & Date Logic
@@ -108,8 +110,7 @@ ${specialNotes ? `- Catatan: ${specialNotes}` : ''}
 
 Mohon konfirmasi ketersediaan unit dan jadwal ini. Terima kasih!`;
 
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/6281234567890?text=${encoded}`, '_blank');
+    window.open(getWhatsAppUrl(settings?.whatsapp_number, message), '_blank');
     onClose();
   };
 

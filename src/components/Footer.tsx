@@ -1,159 +1,62 @@
-import React from 'react';
+import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
+import { formatWhatsAppDisplay } from '../lib/format';
 
-export const Footer: React.FC = () => {
+const footerLinks = [
+  { label: 'Paket', href: '#paket-wisata' },
+  { label: 'Mengapa Kami', href: '#keunggulan' },
+  { label: 'Galeri', href: '#galeri' },
+  { label: 'Testimoni', href: '#testimoni' },
+  { label: 'Kontak', href: '#kontak' },
+];
+
+export function Footer() {
+  const { data: settings, isLoading, isError } = usePublicSettings();
+  const whatsappUrl = getWhatsAppUrl(settings?.whatsapp_number, 'Halo Hadi Trip, saya ingin bertanya mengenai perjalanan wisata.');
+  const mutedLink = 'text-body-s text-primary-foreground/70 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground';
+
   return (
-    <footer className="bg-[#0F172A] dark:bg-[#0D1013] text-slate-300 pt-28 pb-12 border-t border-slate-800 dark:border-[#1E232A] transition-colors duration-250">
-      <div className="w-full px-6 lg:px-12 max-w-7xl mx-auto space-y-12">
-        {/* Top 4 Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#B8860B] flex items-center justify-center text-white shadow-md shadow-[#C59E30]/20">
-                <span className="material-symbols-outlined text-[22px]">
-                  directions_car
-                </span>
+    <footer className="bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-[1280px] px-5 pb-8 pt-16 md:px-8 md:pt-16 xl:px-20">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1.2fr_0.8fr] lg:gap-8">
+          <div className="space-y-3">
+            <a href="#beranda" className="inline-flex font-heading text-xl font-bold leading-7 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground">Hadi Trip</a>
+            <p className="max-w-xs text-body-s text-primary-foreground/70">Paket wisata dengan itinerary jelas, harga transparan, dan konsultasi gratis sebelum Anda memesan.</p>
+          </div>
+          <nav aria-label="Navigasi footer" className="space-y-4">
+            <h3 className="text-label text-primary-foreground">Navigasi</h3>
+            <ul className="space-y-2">
+              {footerLinks.map((link) => <li key={link.href}><a className={mutedLink} href={link.href}>{link.label}</a></li>)}
+            </ul>
+          </nav>
+          <div className="space-y-4">
+            <h3 className="text-label text-primary-foreground">Kontak</h3>
+            {isLoading ? (
+              <div aria-label="Memuat informasi kontak" className="space-y-2"><div className="h-4 w-36 animate-pulse rounded-sm bg-primary-foreground/15" /><div className="h-10 w-full max-w-xs animate-pulse rounded-sm bg-primary-foreground/15" /></div>
+            ) : isError ? (
+              <p className="text-body-s text-primary-foreground/70">Informasi kontak belum dapat dimuat.</p>
+            ) : (
+              <div className="space-y-2">
+                <a className={mutedLink} href={whatsappUrl} target="_blank" rel="noopener noreferrer">{formatWhatsAppDisplay(settings?.whatsapp_number)}</a>
+                <p className="whitespace-pre-line break-words text-body-s text-primary-foreground/70">{settings?.office_address || 'Alamat kantor belum tersedia.'}</p>
               </div>
-              <span className="font-serif text-2xl font-bold text-white">
-                Hadi Trip
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-sm leading-relaxed">
-              Penyedia jasa rental mobil eksekutif, sewa kendaraan rombongan, dan paket wisata nusantara resmi berbadan hukum PT Hadi Trip Indonesia.
-            </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 text-slate-300">
-              <span className="text-xs bg-[#1E293B] border border-slate-700 px-3 py-1.5 rounded-lg font-medium">
-                Kemenkumham Terdaftar
-              </span>
-              <span className="text-xs bg-[#1E293B] border border-slate-700 px-3 py-1.5 rounded-lg font-medium">
-                Anggota ASITA
-              </span>
-            </div>
+            )}
           </div>
-
-          {/* Links Group 1 */}
-          <div className="space-y-3">
-            <h4 className="font-serif text-lg font-bold text-white">
-              Layanan Kami
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
-              <li>
-                <a className="hover:text-[#D4AF37] transition-colors duration-200" href="#sewa-mobil">
-                  Sewa Mobil
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#D4AF37] transition-colors duration-200" href="#paket-wisata">
-                  Paket Wisata
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#D4AF37] transition-colors duration-200" href="#sewa-mobil">
-                  Lepas Kunci
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#D4AF37] transition-colors duration-200" href="#sewa-mobil">
-                  Dengan Sopir
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Links Group 2 */}
-          <div className="space-y-3">
-            <h4 className="font-serif text-lg font-bold text-white">
-              Informasi &amp; Bantuan
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
-              <li>
-                <a
-                  className="hover:text-[#D4AF37] transition-colors duration-200"
-                  href="https://wa.me/6281234567890?text=Halo%20Nusantara%20Trans,%20saya%20ingin%20tanya%20syarat%20dan%20ketentuan."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Syarat &amp; Ketentuan
-                </a>
-              </li>
-              <li>
-                <a
-                  className="hover:text-[#D4AF37] transition-colors duration-200"
-                  href="https://wa.me/6281234567890?text=Halo%20Nusantara%20Trans,%20bagaimana%20kebijakan%20privasi%20data%20pelanggan?"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Kebijakan Privasi
-                </a>
-              </li>
-              <li>
-                <a
-                  className="hover:text-[#D4AF37] transition-colors duration-200"
-                  href="https://wa.me/6281234567890"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Kontak 24/7
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#D4AF37] transition-colors duration-200" href="#testimoni">
-                  Testimoni Klien
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Office Branch Network */}
-          <div className="space-y-3">
-            <h4 className="font-serif text-lg font-bold text-white">
-              Kantor Cabang
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
-              <li>
-                <span className="font-semibold text-white">Jakarta:</span> Cengkareng / Bandara Soetta
-              </li>
-              <li>
-                <span className="font-semibold text-white">Bali:</span> Jl. Bypass Ngurah Rai No. 88, Tuban
-              </li>
-              <li>
-                <span className="font-semibold text-white">Yogyakarta:</span> Jl. Malioboro No. 42
-              </li>
-              <li>
-                <span className="font-semibold text-white">Surabaya:</span> Juanda Airport Area
-              </li>
-            </ul>
+          <div className="space-y-4">
+            <h3 className="text-label text-primary-foreground">Sosial</h3>
+            {settings?.instagram_url ? (
+              <a className={mutedLink} href={settings.instagram_url} target="_blank" rel="noopener noreferrer">Instagram</a>
+            ) : isLoading ? (
+              <span aria-label="Memuat informasi sosial" className="inline-block h-4 w-24 animate-pulse rounded-sm bg-primary-foreground/15" />
+            ) : (
+              <span className="text-body-s text-primary-foreground/70">Belum tersedia</span>
+            )}
           </div>
         </div>
 
-        {/* Payment Gateways & Secure Channels */}
-        <div className="pt-8 border-t border-slate-800 dark:border-[#1E232A] flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs text-slate-400">
-              Metode Pembayaran Resmi:
-            </span>
-            <div className="flex flex-wrap gap-2 text-xs font-semibold">
-              <span className="px-2.5 py-1 rounded bg-[#1E293B] border border-slate-700 text-slate-200">
-                Bank BCA
-              </span>
-              <span className="px-2.5 py-1 rounded bg-[#1E293B] border border-slate-700 text-slate-200">
-                Mandiri
-              </span>
-              <span className="px-2.5 py-1 rounded bg-[#1E293B] border border-slate-700 text-slate-200">
-                Bank BRI
-              </span>
-              <span className="px-2.5 py-1 rounded bg-[#1E293B] border border-slate-700 text-slate-200">
-                QRIS
-              </span>
-            </div>
-          </div>
-
-          {/* Copyright text */}
-          <p className="text-xs text-slate-500">
-            © 2026 Hadi Trip Indonesia. Seluruh hak cipta dilindungi.
-          </p>
+        <div className="mt-12 border-t border-primary-foreground/15 pt-6">
+          <p className="text-caption text-primary-foreground/70">© 2026 Hadi Trip. Seluruh hak cipta dilindungi.</p>
         </div>
       </div>
     </footer>
   );
-};
+}

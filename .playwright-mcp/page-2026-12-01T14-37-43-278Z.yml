@@ -1,0 +1,249 @@
+- generic:
+  - generic:
+    - generic:
+      - banner [aria-hidden]:
+        - generic:
+          - link:
+            - /url: "#beranda"
+            - text: Hadi Trip
+          - navigation:
+            - link:
+              - /url: "#paket-wisata"
+              - text: Paket
+            - link:
+              - /url: "#keunggulan"
+              - text: Mengapa Kami
+            - link:
+              - /url: "#testimoni"
+              - text: Testimoni
+            - link:
+              - /url: "#kontak"
+              - text: Kontak
+          - generic:
+            - button: Chat WhatsApp
+      - main:
+        - generic:
+          - generic:
+            - generic [aria-hidden]:
+              - generic:
+                - paragraph: Trip domestik terkurasi
+                - heading [level=1]: Jelajahi Indonesia dengan Perjalanan yang Tertata
+                - paragraph: Paket wisata dengan itinerary jelas, harga transparan, dan pendampingan langsung via WhatsApp.
+                - generic:
+                  - button: Lihat Paket Wisata
+                  - button: Tanya via WhatsApp
+            - generic [aria-hidden]:
+              - generic:
+                - generic: Destinasi
+                - combobox:
+                  - generic: Pilih destinasi
+              - generic:
+                - generic: Durasi
+                - combobox:
+                  - generic: Pilih durasi
+              - button: Cari Paket
+            - paragraph: 1 paket aktif untuk perjalanan Anda
+        - generic [aria-hidden]:
+          - generic:
+            - region:
+              - generic:
+                - generic:
+                  - paragraph: Pilihan kurator
+                  - heading [level=2]: Paket Unggulan
+                  - paragraph: Pilihan perjalanan terkurasi untuk menikmati Indonesia dengan lebih dekat.
+                - link:
+                  - /url: "#semua-paket"
+                  - text: Lihat semua paket
+              - generic:
+                - generic:
+                  - generic: Unggulan
+                  - generic:
+                    - generic:
+                      - generic: Candi Borobudur
+                      - generic [aria-hidden]: ·
+                      - generic: 3 Hari
+                    - generic:
+                      - heading [level=3]: Wisata Budaya Borobudur
+                      - paragraph: Wisata budaya di candi borobudur dengan pengalaman yang memorable
+                    - generic:
+                      - generic:
+                        - paragraph: Mulai dari
+                        - paragraph: Rp 2.500.000 /orang
+                      - button: Lihat Detail
+            - region:
+              - generic:
+                - heading [level=2]: Semua Paket Wisata
+                - generic:
+                  - generic:
+                    - button [pressed]: Semua
+                    - button: Candi Borobudur
+              - generic:
+                - generic:
+                  - generic: Unggulan
+                  - generic:
+                    - generic:
+                      - generic: Candi Borobudur
+                      - generic [aria-hidden]: ·
+                      - generic: 3 Hari
+                    - generic:
+                      - heading [level=3]: Wisata Budaya Borobudur
+                      - paragraph: Wisata budaya di candi borobudur dengan pengalaman yang memorable
+                    - generic:
+                      - generic:
+                        - paragraph: Mulai dari
+                        - paragraph: Rp 2.500.000 /orang
+                      - button: Lihat Detail
+        - generic [aria-hidden]:
+          - generic:
+            - generic:
+              - paragraph: Mengapa Hadi Trip
+              - heading [level=2]: Perjalanan yang Tenang dari Awal sampai Akhir
+              - paragraph: Kami merapikan detail perjalanan, agar Anda punya lebih banyak ruang untuk menikmati momennya.
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=3]: Itinerary Transparan
+                  - paragraph: Rute, durasi, dan agenda harian jelas sebelum Anda berangkat.
+              - generic:
+                - generic:
+                  - heading [level=3]: Harga Jelas Tanpa Biaya Tersembunyi
+                  - paragraph: Ketahui yang termasuk dan tidak termasuk, sejak awal pemesanan.
+              - generic:
+                - generic:
+                  - heading [level=3]: Pendampingan via WhatsApp
+                  - paragraph: Tim mudah dihubungi untuk membantu setiap kebutuhan perjalanan.
+              - generic:
+                - generic:
+                  - heading [level=3]: Grup Kecil, Jadwal Fleksibel
+                  - paragraph: Nikmati perjalanan yang lebih personal dengan pilihan jadwal Anda.
+        - generic [aria-hidden]:
+          - generic:
+            - generic:
+              - paragraph: Cerita pelanggan
+              - heading [level=2]: Cerita dari Para Traveler
+            - generic:
+              - generic:
+                - generic:
+                  - paragraph: “Asik dan recommended”
+                  - generic:
+                    - generic [aria-hidden]: AN
+                    - generic:
+                      - heading [level=3]: Agung Nugroho
+                      - paragraph: "Trip: Candi Borobudur"
+        - generic [aria-hidden]:
+          - generic:
+            - generic:
+              - generic:
+                - paragraph: Kontak & info kantor
+                - heading [level=2]: Rencanakan Perjalanan Anda
+                - paragraph: Ceritakan destinasi dan waktu liburan Anda. Kami bantu memilih perjalanan yang paling sesuai.
+              - generic:
+                - button: Chat WhatsApp
+                - button: Instagram
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - paragraph: Alamat kantor
+                      - paragraph: Surabaya, Indonesia
+                - generic:
+                  - generic:
+                    - generic:
+                      - paragraph: WhatsApp
+                      - link:
+                        - /url: https://wa.me/6282139235143?text=Halo%20Hadi%20Trip%2C%20saya%20ingin%20merencanakan%20perjalanan%20wisata.
+                        - text: "6282139235143"
+                - generic:
+                  - generic:
+                    - generic:
+                      - paragraph: Instagram
+                      - link:
+                        - /url: https://instagram.com/
+                        - text: https://instagram.com/
+              - generic:
+                - generic:
+                  - heading [level=3]: Info Pembayaran
+                - paragraph: BCA 1234567890 a.n. Nama Travel
+                - button: Salin
+      - contentinfo [aria-hidden]:
+        - generic:
+          - generic:
+            - generic:
+              - link:
+                - /url: "#beranda"
+                - text: Hadi Trip
+              - paragraph: Perjalanan domestik terkurasi, direncanakan dengan hati.
+            - navigation:
+              - heading [level=2]: Navigasi
+              - list:
+                - listitem:
+                  - link:
+                    - /url: "#paket-wisata"
+                    - text: Paket
+                - listitem:
+                  - link:
+                    - /url: "#keunggulan"
+                    - text: Mengapa Kami
+                - listitem:
+                  - link:
+                    - /url: "#testimoni"
+                    - text: Testimoni
+                - listitem:
+                  - link:
+                    - /url: "#kontak"
+                    - text: Kontak
+            - generic:
+              - heading [level=2]: Kontak
+              - generic:
+                - link:
+                  - /url: https://wa.me/6282139235143?text=Halo%20Hadi%20Trip%2C%20saya%20ingin%20bertanya%20mengenai%20perjalanan%20wisata.
+                  - text: "6282139235143"
+                - paragraph: Surabaya, Indonesia
+            - generic:
+              - heading [level=2]: Sosial
+              - link:
+                - /url: https://instagram.com/
+                - text: Instagram
+          - generic:
+            - paragraph: © 2026 Hadi Trip. Seluruh hak cipta dilindungi.
+      - link [aria-hidden]:
+        - /url: https://wa.me/6282139235143?text=Halo%20Hadi%20Trip%2C%20saya%20ingin%20bertanya%20mengenai%20paket%20wisata.
+  - dialog "Pesan paket wisata" [ref=f2e443]:
+    - banner [ref=f2e444]:
+      - generic [ref=f2e445]:
+        - heading "Pesan paket wisata" [level=2] [ref=f2e446]
+        - paragraph [ref=f2e447]: Wisata Budaya Borobudur
+      - button "Tutup form pemesanan" [active] [ref=f2e448]
+    - group [ref=f2e454]:
+      - generic [ref=f2e455]:
+        - generic [ref=f2e456]: Paket wisata
+        - combobox "Paket wisata" [ref=f2e457]:
+          - generic: Wisata Budaya Borobudur · Candi Borobudur
+        - combobox [aria-hidden] [ref=f2e460]
+      - generic [ref=f2e461]:
+        - generic [ref=f2e462]:
+          - generic [ref=f2e463]: Nama lengkap
+          - textbox "Nama lengkap" [ref=f2e464]:
+            - /placeholder: Nama pemesan
+        - generic [ref=f2e465]:
+          - generic [ref=f2e466]: Nomor WhatsApp
+          - textbox "Nomor WhatsApp" [ref=f2e467]:
+            - /placeholder: 08xxxxxxxxxx
+      - generic [ref=f2e468]:
+        - generic [ref=f2e469]:
+          - generic [ref=f2e470]: Jumlah peserta
+          - spinbutton "Jumlah peserta" [ref=f2e471]: "1"
+        - generic [ref=f2e472]:
+          - generic [ref=f2e473]: Tanggal keberangkatan
+          - textbox "Tanggal keberangkatan" [ref=f2e474]: 2026-12-01
+      - generic [ref=f2e475]:
+        - generic [ref=f2e476]: Catatan perjalanan (opsional)
+        - textbox "Catatan perjalanan (opsional)" [ref=f2e477]:
+          - /placeholder: Ceritakan kebutuhan khusus Anda
+    - contentinfo [ref=f2e478]:
+      - generic [ref=f2e479]:
+        - generic [ref=f2e480]:
+          - paragraph [ref=f2e481]: Estimasi total · 1 peserta
+          - paragraph [ref=f2e482]: Rp 2.500.000
+        - button "Simpan & lanjut ke WhatsApp" [ref=f2e483]

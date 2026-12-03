@@ -1,0 +1,110 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - link "Hadi Trip, kembali ke beranda" [ref=f2e6] [cursor=pointer]:
+        - /url: "#beranda"
+        - text: Hadi Trip
+      - button "Buka navigasi" [ref=f2e7]
+  - main [ref=f2e9]:
+    - generic [ref=f2e11]:
+      - generic [ref=f2e12]:
+        - img "Pemandangan perjalanan wisata di Indonesia" [ref=f2e13]
+        - generic [ref=f2e15]:
+          - paragraph [ref=f2e16]: Trip domestik terkurasi
+          - heading "Jelajahi Indonesia dengan Perjalanan yang Tertata" [level=1] [ref=f2e17]
+          - paragraph [ref=f2e18]: Paket wisata dengan itinerary jelas, harga transparan, dan pendampingan langsung via WhatsApp.
+          - generic [ref=f2e19]:
+            - button "Lihat Paket Wisata" [ref=f2e20]
+            - button "Tanya via WhatsApp" [ref=f2e23]
+      - generic [ref=f2e26]:
+        - generic [ref=f2e27]:
+          - generic [ref=f2e28]: Destinasi
+          - combobox "Destinasi" [ref=f2e29]:
+            - generic: Pilih destinasi
+        - generic [ref=f2e32]:
+          - generic [ref=f2e33]: Durasi
+          - combobox "Durasi" [ref=f2e34]:
+            - generic: Pilih durasi
+        - button "Cari Paket" [ref=f2e37]
+      - paragraph [ref=f2e41]:
+        - generic "Memuat jumlah paket" [ref=f2e42]
+    - generic [ref=f2e44]:
+      - region "Paket Unggulan" [ref=f2e45]:
+        - generic [ref=f2e46]:
+          - generic [ref=f2e47]:
+            - paragraph [ref=f2e48]: Pilihan kurator
+            - heading "Paket Unggulan" [level=2] [ref=f2e49]
+            - paragraph [ref=f2e50]: Pilihan perjalanan terkurasi untuk menikmati Indonesia dengan lebih dekat.
+          - link "Lihat semua paket" [ref=f2e51] [cursor=pointer]:
+            - /url: "#semua-paket"
+        - generic "Memuat paket wisata" [ref=f2e52]
+      - region "Semua Paket Wisata" [ref=f2e74]:
+        - generic [ref=f2e75]:
+          - heading "Semua Paket Wisata" [level=2] [ref=f2e76]
+          - group "Filter destinasi" [ref=f2e78]:
+            - button "Semua" [pressed] [ref=f2e79]
+        - generic "Memuat paket wisata" [ref=f2e80]
+    - generic [ref=f2e124]:
+      - generic [ref=f2e125]:
+        - paragraph [ref=f2e126]: Mengapa Hadi Trip
+        - heading "Perjalanan yang Tenang dari Awal sampai Akhir" [level=2] [ref=f2e127]
+        - paragraph [ref=f2e128]: Kami merapikan detail perjalanan, agar Anda punya lebih banyak ruang untuk menikmati momennya.
+      - generic [ref=f2e129]:
+        - generic [ref=f2e134]:
+          - heading "Itinerary Transparan" [level=3] [ref=f2e135]
+          - paragraph [ref=f2e136]: Rute, durasi, dan agenda harian jelas sebelum Anda berangkat.
+        - generic [ref=f2e141]:
+          - heading "Harga Jelas Tanpa Biaya Tersembunyi" [level=3] [ref=f2e142]
+          - paragraph [ref=f2e143]: Ketahui yang termasuk dan tidak termasuk, sejak awal pemesanan.
+        - generic [ref=f2e148]:
+          - heading "Pendampingan via WhatsApp" [level=3] [ref=f2e149]
+          - paragraph [ref=f2e150]: Tim mudah dihubungi untuk membantu setiap kebutuhan perjalanan.
+        - generic [ref=f2e157]:
+          - heading "Grup Kecil, Jadwal Fleksibel" [level=3] [ref=f2e158]
+          - paragraph [ref=f2e159]: Nikmati perjalanan yang lebih personal dengan pilihan jadwal Anda.
+    - generic [ref=f2e161]:
+      - generic [ref=f2e162]:
+        - paragraph [ref=f2e163]: Cerita pelanggan
+        - heading "Cerita dari Para Traveler" [level=2] [ref=f2e164]
+      - generic "Memuat testimoni" [ref=f2e165]
+    - generic [ref=f2e182]:
+      - generic [ref=f2e183]:
+        - generic [ref=f2e184]:
+          - paragraph [ref=f2e185]: Kontak & info kantor
+          - heading "Rencanakan Perjalanan Anda" [level=2] [ref=f2e186]
+          - paragraph [ref=f2e187]: Ceritakan destinasi dan waktu liburan Anda. Kami bantu memilih perjalanan yang paling sesuai.
+        - button "Chat WhatsApp" [ref=f2e189]
+      - generic [ref=f2e192]:
+        - generic "Memuat informasi kontak" [ref=f2e193]
+        - generic [ref=f2e203]:
+          - heading "Info Pembayaran" [level=3] [ref=f2e208]
+          - generic "Memuat informasi pembayaran" [ref=f2e209]
+  - contentinfo [ref=f2e210]:
+    - generic [ref=f2e211]:
+      - generic [ref=f2e212]:
+        - generic [ref=f2e213]:
+          - link "Hadi Trip" [ref=f2e214] [cursor=pointer]:
+            - /url: "#beranda"
+          - paragraph [ref=f2e215]: Perjalanan domestik terkurasi, direncanakan dengan hati.
+        - navigation "Navigasi footer" [ref=f2e216]:
+          - heading "Navigasi" [level=2] [ref=f2e217]
+          - list [ref=f2e218]:
+            - listitem [ref=f2e219]:
+              - link "Paket" [ref=f2e220] [cursor=pointer]:
+                - /url: "#paket-wisata"
+            - listitem [ref=f2e221]:
+              - link "Mengapa Kami" [ref=f2e222] [cursor=pointer]:
+                - /url: "#keunggulan"
+            - listitem [ref=f2e223]:
+              - link "Testimoni" [ref=f2e224] [cursor=pointer]:
+                - /url: "#testimoni"
+            - listitem [ref=f2e225]:
+              - link "Kontak" [ref=f2e226] [cursor=pointer]:
+                - /url: "#kontak"
+        - generic [ref=f2e227]:
+          - heading "Kontak" [level=2] [ref=f2e228]
+          - generic "Memuat informasi kontak" [ref=f2e229]
+        - generic [ref=f2e232]:
+          - heading "Sosial" [level=2] [ref=f2e233]
+          - generic "Memuat informasi sosial" [ref=f2e234]
+      - paragraph [ref=f2e236]: © 2026 Hadi Trip. Seluruh hak cipta dilindungi.

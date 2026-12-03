@@ -1,104 +1,40 @@
-import React from 'react';
+import { CalendarDays, CreditCard, MessageCircle, UsersRound } from 'lucide-react';
+import { Card } from './ui';
+import { PublicReveal } from './PublicReveal';
 
-export const WhyChooseUs: React.FC = () => {
+const benefits = [
+  { icon: CalendarDays, title: 'Itinerary Transparan', description: 'Rute, durasi, dan agenda harian jelas sebelum Anda berangkat.' },
+  { icon: CreditCard, title: 'Harga Jelas Tanpa Biaya Tersembunyi', description: 'Ketahui yang termasuk dan tidak termasuk, sejak awal pemesanan.' },
+  { icon: MessageCircle, title: 'Konsultasi Gratis via WhatsApp', description: 'Diskusikan rute, jadwal, dan anggaran dengan tim kami sebelum memilih paket.' },
+  { icon: UsersRound, title: 'Grup Kecil, Jadwal Fleksibel', description: 'Nikmati perjalanan yang lebih personal dengan pilihan jadwal Anda.' },
+];
+
+export function WhyChooseUs() {
   return (
-    <section className="py-24 max-w-7xl mx-auto px-6 lg:px-12" id="keunggulan">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FCF9EE] dark:bg-[#1E232A] border border-[#EFE2B0] dark:border-[#2A313A] text-[#705007] dark:text-[#C5A059] text-xs uppercase tracking-wider font-semibold">
-            <span className="material-symbols-outlined text-[16px]">
-              thumb_up
-            </span>
-            Standar Pelayanan Eksekutif
+    <section id="keunggulan" className="border-y border-border bg-surface py-16 md:py-24">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-5 md:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 xl:px-20">
+        <PublicReveal>
+          <div>
+            <h2 className="mb-3 font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-[42px]">Perjalanan Tenang, Biaya Lebih Terukur</h2>
+            <p className="max-w-prose text-body-m text-muted-foreground">Konsultasikan rute dan anggaran Anda gratis melalui WhatsApp. Kami bantu menyusun itinerary yang jelas, menyesuaikan pilihan dengan budget, dan menjelaskan harga tanpa biaya tersembunyi sebelum Anda memesan.</p>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug tracking-tight">
-            Kenapa Ribuan Pelanggan Memilih {' '}
-            <span className="text-[#B8860B] dark:text-[#C5A059] italic font-normal">
-              Hadi Trip?
-            </span>
-          </h2>
-          <p className="text-[#475569] dark:text-[#94A3B8] text-sm sm:text-base leading-relaxed font-normal">
-            Kami memahami bahwa kenyamanan, ketepatan waktu, dan kepastian armada adalah prioritas utama setiap perjalanan Anda, baik untuk urusan dinas maupun rekreasi keluarga tercinta.
-          </p>
-          <div className="pt-2">
-            <a
-              href="https://wa.me/6281234567890?text=Halo%20Nusantara%20Trans,%20saya%20ingin%20tanya%20syarat%20dan%20kebijakan%20rental%20mobil."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[#8F6705] dark:text-[#C5A059] hover:text-[#B8860B] dark:hover:text-[#D4AF65] font-bold hover:underline text-sm uppercase tracking-wider group"
-            >
-              <span>Pelajari Syarat &amp; Kebijakan Rental</span>
-              <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
-                arrow_forward
-              </span>
-            </a>
-          </div>
-        </div>
-
-        {/* Right Column: 4 Pillars */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {/* Pillar 1 */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#1E232A] border border-[#E9DFCE] dark:border-[#2A313A] shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#F7F2D8]/70 dark:bg-[#161B21] border border-[#EFE2B0] dark:border-[#3D3728] flex items-center justify-center text-[#8F6705] dark:text-[#C5A059] mb-4 shadow-sm">
-              <span className="material-symbols-outlined text-[26px]">
-                clean_hands
-              </span>
-            </div>
-            <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] mb-2">
-              Unit 100% Bersih &amp; Prima
-            </h3>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed font-normal">
-              Mobil dicuci bersih, wangi, dan melalui inspeksi 24 titik mesin sebelum diantarkan ke tangan Anda.
-            </p>
-          </div>
-
-          {/* Pillar 2 */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#1E232A] border border-[#E9DFCE] dark:border-[#2A313A] shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#F7F2D8]/70 dark:bg-[#161B21] border border-[#EFE2B0] dark:border-[#3D3728] flex items-center justify-center text-[#8F6705] dark:text-[#C5A059] mb-4 shadow-sm">
-              <span className="material-symbols-outlined text-[26px]">
-                badge
-              </span>
-            </div>
-            <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] mb-2">
-              Driver Ramah &amp; Hafal Rute
-            </h3>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed font-normal">
-              Didukung driver profesional berlisensi, berseragam rapi, tidak merokok di dalam unit, dan hafal jalur bebas macet.
-            </p>
-          </div>
-
-          {/* Pillar 3 */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#1E232A] border border-[#E9DFCE] dark:border-[#2A313A] shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#F7F2D8]/70 dark:bg-[#161B21] border border-[#EFE2B0] dark:border-[#3D3728] flex items-center justify-center text-[#8F6705] dark:text-[#C5A059] mb-4 shadow-sm">
-              <span className="material-symbols-outlined text-[26px]">
-                payments
-              </span>
-            </div>
-            <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] mb-2">
-              Harga Jujur &amp; Transparan
-            </h3>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed font-normal">
-              Tidak ada biaya tersembunyi (hidden fees). Seluruh rincian biaya sewa dan opsi include tertulis jelas pada invoice resmi.
-            </p>
-          </div>
-
-          {/* Pillar 4 */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#1E232A] border border-[#E9DFCE] dark:border-[#2A313A] shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#F7F2D8]/70 dark:bg-[#161B21] border border-[#EFE2B0] dark:border-[#3D3728] flex items-center justify-center text-[#8F6705] dark:text-[#C5A059] mb-4 shadow-sm">
-              <span className="material-symbols-outlined text-[26px]">
-                published_with_changes
-              </span>
-            </div>
-            <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] mb-2">
-              Garansi Unit Pengganti
-            </h3>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed font-normal">
-              Jika terjadi kendala teknis tak terduga, tim support kami segera mengirimkan unit pengganti setara dalam waktu singkat.
-            </p>
-          </div>
+        </PublicReveal>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {benefits.map(({ icon: Icon, title, description }, index) => (
+            <PublicReveal key={title} delay={index * 75}>
+              <Card className="flex h-full gap-4">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary">
+                  <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <h3 className="font-heading text-h4 text-foreground">{title}</h3>
+                  <p className="text-body-s text-muted-foreground">{description}</p>
+                </div>
+              </Card>
+            </PublicReveal>
+          ))}
         </div>
       </div>
     </section>
   );
-};
+}

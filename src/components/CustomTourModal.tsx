@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 
 interface CustomTourModalProps {
   isOpen: boolean;
@@ -9,8 +10,7 @@ export const CustomTourModal: React.FC<CustomTourModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  if (!isOpen) return null;
-
+  const { data: settings } = usePublicSettings();
   const [destinations, setDestinations] = useState<string[]>(['Bali']);
   const [duration, setDuration] = useState<string>('3 Hari 2 Malam');
   const [vehiclePref, setVehiclePref] = useState<string>('Innova Zenix Hybrid');
@@ -21,6 +21,8 @@ export const CustomTourModal: React.FC<CustomTourModalProps> = ({
   const [userPhone, setUserPhone] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string>('');
+
+  if (!isOpen) return null;
 
   const toggleDestination = (dest: string) => {
     if (destinations.includes(dest)) {
@@ -57,8 +59,7 @@ ${notes ? `*Permintaan Khusus*: ${notes}` : ''}
 
 Mohon bantu susun estimasi itinerary harian dan penawaran harga terbaik. Terima kasih!`;
 
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/6281234567890?text=${encoded}`, '_blank');
+    window.open(getWhatsAppUrl(settings?.whatsapp_number, message), '_blank');
     onClose();
   };
 
