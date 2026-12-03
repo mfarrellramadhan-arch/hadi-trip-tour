@@ -2,11 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, LockKeyhole, Mail } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { useNoindexMeta } from '../../lib/useNoindexMeta';
 import { Button, Card, Input } from '../../components/ui';
 
 export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Halaman login admin juga tidak boleh diindeks.
+  useNoindexMeta();
   const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || '/admin';
 
   const [email, setEmail] = useState('');

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Halaman dashboard/admin tidak untuk diindeks mesin pencari
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: /sitemap.xml

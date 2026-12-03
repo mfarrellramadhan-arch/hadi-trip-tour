@@ -2,11 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
+import { useNoindexMeta } from '../../lib/useNoindexMeta';
 
 export const ProtectedRoute: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const location = useLocation();
+
+  // Jangan biarkan halaman admin terindeks mesin pencari.
+  useNoindexMeta();
 
   useEffect(() => {
     let mounted = true;
