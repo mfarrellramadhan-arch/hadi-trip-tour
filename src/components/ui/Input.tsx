@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from './utils';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -6,6 +6,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   helperText?: string;
   wrapperClassName?: string;
+  leadingIcon?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -17,6 +18,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       id,
       label,
       wrapperClassName,
+      leadingIcon,
       disabled,
       ...props
     },
@@ -37,19 +39,27 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {label}
           </label>
         ) : null}
-        <input
-          {...props}
-          ref={ref}
-          id={inputId}
-          disabled={disabled}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby={message ? messageId : undefined}
-          className={cn(
-            'h-12 w-full rounded-md border border-border bg-surface px-4 text-base text-foreground placeholder:text-tertiary-foreground transition-colors duration-200 ease-out focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-disabled-foreground',
-            error && 'border-destructive',
-            className,
-          )}
-        />
+        <div className="relative w-full min-w-0">
+          <input
+            {...props}
+            ref={ref}
+            id={inputId}
+            disabled={disabled}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={message ? messageId : undefined}
+            className={cn(
+              'h-12 w-full rounded-md border border-border bg-surface px-4 text-base text-foreground placeholder:text-tertiary-foreground transition-colors duration-200 ease-out focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-disabled-foreground',
+              leadingIcon ? 'pl-10 pr-4' : undefined,
+              error && 'border-destructive',
+              className,
+            )}
+          />
+          {leadingIcon ? (
+            <span className="pointer-events-none absolute left-3.5 top-1/2 flex -translate-y-1/2 text-muted-foreground">
+              {leadingIcon}
+            </span>
+          ) : null}
+        </div>
         {message ? (
           <p
             id={messageId}

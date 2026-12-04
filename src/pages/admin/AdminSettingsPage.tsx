@@ -8,6 +8,7 @@ import { Button, Card, Input, Textarea } from '../../components/ui';
 
 interface SettingsFormState {
   whatsapp_number: string;
+  email: string;
   office_address: string;
   instagram_url: string;
   hero_banner_url: string;
@@ -25,6 +26,7 @@ export const AdminSettingsPage: React.FC = () => {
 
   const [form, setForm] = useState<SettingsFormState>({
     whatsapp_number: '',
+    email: '',
     office_address: '',
     instagram_url: '',
     hero_banner_url: '',
@@ -36,6 +38,7 @@ export const AdminSettingsPage: React.FC = () => {
     if (settingsMap) {
       setForm({
         whatsapp_number: settingsMap.whatsapp_number ?? '',
+        email: settingsMap.email ?? '',
         office_address: settingsMap.office_address ?? '',
         instagram_url: settingsMap.instagram_url ?? '',
         hero_banner_url: settingsMap.hero_banner_url ?? '',
@@ -48,6 +51,7 @@ export const AdminSettingsPage: React.FC = () => {
     mutationFn: () =>
       updateSettingsBatch([
         { key: 'whatsapp_number', value: form.whatsapp_number.trim() },
+        { key: 'email', value: form.email.trim() },
         { key: 'office_address', value: form.office_address.trim() },
         { key: 'instagram_url', value: form.instagram_url.trim() },
         { key: 'hero_banner_url', value: form.hero_banner_url.trim() },
@@ -111,6 +115,14 @@ export const AdminSettingsPage: React.FC = () => {
             value={form.whatsapp_number}
             onChange={(e) => setForm((p) => ({ ...p, whatsapp_number: e.target.value }))}
             placeholder="6281234567890"
+          />
+
+          <Input
+            label="Email Resmi"
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+            placeholder="info@haditrip.com"
           />
 
           <Textarea

@@ -5,6 +5,18 @@ export type SiteSettingRow = Tables<'site_settings'>;
 
 export type SiteSettingsMap = Record<string, string>;
 
+/**
+ * Bentuk pengaturan situs yang dipakai lapisan presentasi.
+ * Nilai tetap disimpan sebagai key/value di tabel `site_settings`.
+ */
+export interface SiteSettings {
+  email?: string | null;
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
+  email: 'info@haditrip.com',
+};
+
 export async function getAllSettings(): Promise<SiteSettingRow[]> {
   const { data, error } = await supabase
     .from('site_settings')
@@ -19,10 +31,16 @@ export async function getAllSettings(): Promise<SiteSettingRow[]> {
 
 export async function getSettingsMap(): Promise<SiteSettingsMap> {
   const rows = await getAllSettings();
-  return rows.reduce<SiteSettingsMap>((acc, row) => {
+  const settings = rows.reduce<SiteSettingsMap>((acc, row) => {
     acc[row.key] = row.value;
     return acc;
   }, {});
+
+  return {
+    ...DEFAULT_SITE_SETTINGS,
+    ...settings,
+    email: settings.email?.trim() || DEFAULT_SITE_SETTINGS.email,
+  };
 }
 
 export async function upsertSetting(

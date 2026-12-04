@@ -1,38 +1,64 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Copy, Instagram, MapPin, MessageCircle, Wallet } from 'lucide-react';
+import { Instagram, Mail, MapPin, MessageCircle, type LucideIcon } from 'lucide-react';
 import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
-import { useToast } from './admin/ToastContext';
 import { Button, Card } from './ui';
 import { PublicReveal } from './PublicReveal';
 import { formatWhatsAppDisplay } from '../lib/format';
 
+interface ContactItem {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+  breakAll?: boolean;
+}
+
+function getInstagramHandle(url?: string) {
+  if (!url) return '';
+  const normalized = url
+    .trim()
+    .replace(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/?/i, '')
+    .replace(/^@/, '')
+    .replace(/\/+$/, '');
+  const [handle] = normalized.split(/[/?#]/);
+  return handle ? `@${handle}` : '';
+}
+
 export function ConsultationBanner() {
   const { data: settings, isLoading, isError, refetch } = usePublicSettings();
-  const { showToast } = useToast();
-  const [copied, setCopied] = useState(false);
   const whatsappUrl = getWhatsAppUrl(settings?.whatsapp_number, 'Halo Hadi Trip, saya ingin merencanakan perjalanan wisata.');
   const instagramUrl = settings?.instagram_url?.trim() || '';
-  const hasInstagramLink = Boolean(
-    instagramUrl && !/^https?:\/\/(?:www\.)?instagram\.com\/?$/i.test(instagramUrl),
-  );
-  const contactItems = [
-    { icon: MapPin, label: 'Alamat kantor', value: settings?.office_address || 'Informasi alamat belum tersedia.' },
-    { icon: MessageCircle, label: 'WhatsApp', value: formatWhatsAppDisplay(settings?.whatsapp_number) },
-    ...(hasInstagramLink ? [{ icon: Instagram, label: 'Instagram', value: instagramUrl }] : []),
+  const instagramHandle = getInstagramHandle(instagramUrl);
+  const email = settings?.email?.trim() || 'info@haditrip.com';
+  const contactItems: ContactItem[] = [
+    {
+      icon: MessageCircle,
+      label: 'WhatsApp',
+      value: formatWhatsAppDisplay(settings?.whatsapp_number),
+      href: whatsappUrl,
+      external: true,
+    },
+    {
+      icon: Mail,
+      label: 'Email',
+      value: email,
+      href: `mailto:${email}`,
+      breakAll: true,
+    },
+    {
+      icon: Instagram,
+      label: 'Instagram',
+      value: instagramHandle || 'Belum tersedia',
+      href: instagramHandle ? instagramUrl : undefined,
+      external: true,
+      breakAll: true,
+    },
+    {
+      icon: MapPin,
+      label: 'Alamat kantor',
+      value: settings?.office_address || 'Informasi alamat belum tersedia.',
+    },
   ];
-
-  const copyBankDetails = async () => {
-    if (!settings?.bank_info) return;
-    try {
-      await navigator.clipboard.writeText(settings.bank_info);
-      setCopied(true);
-      showToast('Informasi pembayaran berhasil disalin.');
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      showToast('Informasi pembayaran tidak dapat disalin.', 'error');
-    }
-  };
 
   return (
     <section id="kontak" className="bg-background py-16 md:py-24">
@@ -49,7 +75,7 @@ export function ConsultationBanner() {
                   <MessageCircle aria-hidden="true" className="size-4" />
                   Konsultasi Gratis via WhatsApp
                 </Button>
-                {hasInstagramLink ? (
+                {instagramHandle ? (
                   <Button size="lg" variant="outline" onClick={() => window.open(instagramUrl, '_blank', 'noopener,noreferrer')}>
                     <Instagram aria-hidden="true" className="size-4" />
                     Instagram
@@ -60,7 +86,6 @@ export function ConsultationBanner() {
           </PublicReveal>
 
           <PublicReveal delay={75}>
-          <div className="space-y-4">
             {isLoading ? (
               <ContactSkeleton />
             ) : isError ? (
@@ -69,49 +94,32 @@ export function ConsultationBanner() {
                 <Button variant="outline" size="sm" onClick={() => void refetch()}>Coba lagi</Button>
               </Card>
             ) : (
-              <Card className="space-y-4">
-                {contactItems.map(({ icon: Icon, label, value }, index) => (
-                  <div key={label}>
-                    {index > 0 ? <div className="mb-4 border-t border-border" /> : null}
-                    <div className="flex items-start gap-3">
-                      <Icon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" strokeWidth={1.5} />
-                      <div className="min-w-0">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {contactItems.map(({ icon: Icon, label, value, href, external, breakAll }) => (
+                  <Card key={label} padding="sm" className="h-full min-w-0">
+                    <div className="flex h-full items-start gap-3">
+                      <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
+                      <div className="min-w-0 flex-1">
                         <p className="text-caption text-tertiary-foreground">{label}</p>
-                        {label === 'Instagram' && hasInstagramLink ? (
-                          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="break-all text-body-m text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{value}</a>
-                        ) : label === 'WhatsApp' && settings?.whatsapp_number ? (
-                          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="break-words text-body-m text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{value}</a>
+                        {href ? (
+                          <a
+                            href={href}
+                            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                            className={`block ${breakAll ? 'break-all' : 'break-words'} text-body-m text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                          >
+                            {value}
+                          </a>
                         ) : (
-                          <p className="whitespace-pre-line break-words text-body-m text-foreground">{value}</p>
+                          <p className={`whitespace-pre-line ${breakAll ? 'break-all' : 'break-words'} text-body-m text-foreground`}>
+                            {value}
+                          </p>
                         )}
                       </div>
                     </div>
-                  </div>
+                  </Card>
                 ))}
-              </Card>
-            )}
-
-            <Card padding="md" className="bg-subtle">
-              <div className="flex items-center gap-3">
-                <Wallet aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.5} />
-                <h3 className="font-heading text-h4 text-foreground">Info Pembayaran</h3>
               </div>
-              {isLoading ? (
-                <div aria-label="Memuat informasi pembayaran" className="mt-4 h-12 animate-pulse rounded-sm bg-background" />
-              ) : (
-                <>
-                  <p className="mt-4 whitespace-pre-line break-words text-body-m text-muted-foreground">{settings?.bank_info || 'Informasi pembayaran belum tersedia.'}</p>
-                  <p className="mt-2 text-xs text-muted-foreground">Transfer DP dilakukan setelah admin mengonfirmasi jadwal Anda melalui WhatsApp atau proses booking.</p>
-                  {settings?.bank_info ? (
-                    <Button variant="ghost" size="sm" className="mt-3" onClick={() => void copyBankDetails()}>
-                      <Copy aria-hidden="true" className="size-4" />
-                      {copied ? 'Tersalin' : 'Salin'}
-                    </Button>
-                  ) : null}
-                </>
-              )}
-            </Card>
-          </div>
+            )}
           </PublicReveal>
         </div>
       </div>
@@ -121,8 +129,18 @@ export function ConsultationBanner() {
 
 function ContactSkeleton() {
   return (
-    <Card aria-label="Memuat informasi kontak" className="animate-pulse space-y-6">
-      {Array.from({ length: 3 }, (_, index) => <div key={index} className="space-y-2"><div className="h-3 w-24 rounded-sm bg-subtle" /><div className="h-5 w-3/4 rounded-sm bg-subtle" /></div>)}
-    </Card>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Memuat informasi kontak">
+      {Array.from({ length: 4 }, (_, index) => (
+        <Card key={index} padding="sm" className="animate-pulse">
+          <div className="flex items-start gap-3">
+            <div className="size-5 shrink-0 rounded-sm bg-subtle" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3 w-16 rounded-sm bg-subtle" />
+              <div className="h-4 w-3/4 rounded-sm bg-subtle" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
   );
 }

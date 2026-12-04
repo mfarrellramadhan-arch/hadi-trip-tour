@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ArrowLeft, LockKeyhole, Mail } from 'lucide-react';
+import { ArrowLeft, Lock, Mail } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useNoindexMeta } from '../../lib/useNoindexMeta';
 import { Button, Card, Input } from '../../components/ui';
@@ -80,41 +80,27 @@ export const AdminLoginPage: React.FC = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="relative">
-              <Input
-                type="email"
-                label="Email"
-                required
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@haditourtravel.id"
-                className="pl-12"
-              />
-              <Mail
-                aria-hidden="true"
-                className="pointer-events-none absolute left-4 top-[52px] size-5 text-tertiary-foreground"
-                strokeWidth={1.5}
-              />
-            </div>
+            <Input
+              type="email"
+              label="Email"
+              required
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@haditourtravel.id"
+              leadingIcon={<Mail aria-hidden="true" className="size-5" strokeWidth={1.5} />}
+            />
 
-            <div className="relative">
-              <Input
-                type="password"
-                label="Password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan password"
-                className="pl-12"
-              />
-              <LockKeyhole
-                aria-hidden="true"
-                className="pointer-events-none absolute left-4 top-[52px] size-5 text-tertiary-foreground"
-                strokeWidth={1.5}
-              />
-            </div>
+            <Input
+              type="password"
+              label="Password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Masukkan password"
+              leadingIcon={<Lock aria-hidden="true" className="size-5" strokeWidth={1.5} />}
+            />
 
             <Button type="submit" size="lg" className="w-full" isLoading={loading}>
               {loading ? 'Memproses...' : 'Masuk'}
