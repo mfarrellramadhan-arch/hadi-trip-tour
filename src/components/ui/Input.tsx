@@ -7,6 +7,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
   wrapperClassName?: string;
   leadingIcon?: ReactNode;
+  trailingElement?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -19,6 +20,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       label,
       wrapperClassName,
       leadingIcon,
+      trailingElement,
       disabled,
       ...props
     },
@@ -50,6 +52,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             className={cn(
               'h-12 w-full rounded-md border border-border bg-surface px-4 text-base text-foreground placeholder:text-tertiary-foreground transition-colors duration-200 ease-out focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-disabled-foreground',
               leadingIcon ? 'pl-10 pr-4' : undefined,
+              trailingElement ? 'pr-12' : undefined,
               error && 'border-destructive',
               className,
             )}
@@ -59,6 +62,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               {leadingIcon}
             </span>
           ) : null}
+          {trailingElement}
         </div>
         {message ? (
           <p

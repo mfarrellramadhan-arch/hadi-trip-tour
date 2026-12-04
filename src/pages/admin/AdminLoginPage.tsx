@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ArrowLeft, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useNoindexMeta } from '../../lib/useNoindexMeta';
 import { Button, Card, Input } from '../../components/ui';
@@ -15,6 +15,7 @@ export const AdminLoginPage: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -92,7 +93,7 @@ export const AdminLoginPage: React.FC = () => {
             />
 
             <Input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               label="Password"
               required
               autoComplete="current-password"
@@ -100,6 +101,21 @@ export const AdminLoginPage: React.FC = () => {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan password"
               leadingIcon={<Lock aria-hidden="true" className="size-5" strokeWidth={1.5} />}
+              trailingElement={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  aria-pressed={showPassword}
+                  className="absolute right-0 top-0 inline-flex size-12 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  {showPassword ? (
+                    <EyeOff aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                  ) : (
+                    <Eye aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                  )}
+                </button>
+              }
             />
 
             <Button type="submit" size="lg" className="w-full" isLoading={loading}>
