@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import Autoplay from 'embla-carousel-autoplay';
 import useEmblaCarousel from 'embla-carousel-react';
@@ -6,11 +7,11 @@ import { ChevronLeft, ChevronRight, Clock3, MapPin } from 'lucide-react';
 import { getPublicPackages } from '../services/packageService';
 import type { ItineraryDay, TourPackageWithGalleries } from '../services/packageService';
 import { formatRupiah } from '../lib/format';
-import { Badge, Button, Card, SegmentedFilter } from './ui';
+import { packageDetailPath } from '../lib/seo';
+import { Badge, Button, Card, SegmentedFilter, buttonStyles } from './ui';
 import { PublicReveal } from './PublicReveal';
 
 interface TourSectionProps {
-  onSelectTour: (tour: TourPackageWithGalleries) => void;
   onBookTour: (tour: TourPackageWithGalleries) => void;
   destinationFilter: string;
   durationFilter: string;
@@ -26,7 +27,7 @@ const imageByDestination: Record<string, string> = {
   'Papua Barat Daya': '/images/figma/figma-package-raja-ampat.png',
 };
 
-export function TourSection({ onSelectTour, onBookTour, destinationFilter, durationFilter, onClearFilters }: TourSectionProps) {
+export function TourSection({ onBookTour, destinationFilter, durationFilter, onClearFilters }: TourSectionProps) {
   const { data: packages = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['public-packages'],
     queryFn: getPublicPackages,
@@ -65,7 +66,7 @@ export function TourSection({ onSelectTour, onBookTour, destinationFilter, durat
             ) : isError ? (
               <AsyncError onRetry={() => void refetch()} />
             ) : (
-              <FeaturedShowcase packages={featuredPackages} onBook={onBookTour} onDetails={onSelectTour} />
+              <FeaturedShowcase packages={featuredPackages} onBook={onBookTour} />
             )}
           </section>
         ) : null}
@@ -98,7 +99,7 @@ export function TourSection({ onSelectTour, onBookTour, destinationFilter, durat
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {filteredPackages.slice(0, visibleCount).map((tour, index) => (
                   <PublicReveal key={tour.id} delay={index * 75}>
-                    <PackageCard tour={tour} onSelect={onSelectTour} onBook={onBookTour} />
+                    <PackageCard tour={tour} onBook={onBookTour} />
                   </PublicReveal>
                 ))}
               </div>
@@ -118,11 +119,9 @@ export function TourSection({ onSelectTour, onBookTour, destinationFilter, durat
 function FeaturedShowcase({
   packages,
   onBook,
-  onDetails,
 }: {
   packages: TourPackageWithGalleries[];
   onBook: (tour: TourPackageWithGalleries) => void;
-  onDetails: (tour: TourPackageWithGalleries) => void;
 }) {
   const autoplay = useMemo(
     () => Autoplay({
@@ -152,7 +151,7 @@ function FeaturedShowcase({
         <div className="flex items-stretch touch-pan-y">
           {packages.map((tour) => (
             <div key={tour.id} className="min-w-0 flex-[0_0_100%]">
-              <FeaturedBanner tour={tour} onBook={onBook} onDetails={onDetails} />
+              <FeaturedBanner tour={tour} onBook={onBook} />
             </div>
           ))}
         </div>
@@ -205,11 +204,9 @@ function FeaturedShowcase({
 function FeaturedBanner({
   tour,
   onBook,
-  onDetails,
 }: {
   tour: TourPackageWithGalleries;
   onBook: (tour: TourPackageWithGalleries) => void;
-  onDetails: (tour: TourPackageWithGalleries) => void;
 }) {
   const fallbackImage = imageByDestination[tour.destination] || '/images/figma/figma-public-hero.png';
   const hasLegacyDiscount = tour.discount_price !== null && tour.discount_price < tour.price;
@@ -239,7 +236,7 @@ function FeaturedBanner({
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-subtle lg:col-span-7 lg:aspect-auto lg:h-full">
         <img
           src={tour.thumbnail_url || fallbackImage}
-          alt={tour.title}
+          alt={`Paket wisata ${tour.destination}: ${tour.title}`}
           className="h-full w-full object-cover object-center"
           loading="lazy"
           onError={(event) => { event.currentTarget.src = fallbackImage; }}
@@ -270,7 +267,7 @@ function FeaturedBanner({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Button size="sm" className="min-h-11 px-3 text-body-s" onClick={() => onBook(tour)}>Pesan Sekarang</Button>
-            <Button size="sm" variant="outline" className="min-h-11 px-3 text-body-s" onClick={() => onDetails(tour)}>Lihat Detail</Button>
+            <Link to={packageDetailPath(tour.slug)} className={buttonStyles({ variant: 'outline', size: 'sm', className: 'min-h-11 px-3 text-body-s' })}>Lihat Detail</Link>
           </div>
         </div>
       </div>
@@ -280,11 +277,9 @@ function FeaturedBanner({
 
 function PackageCard({
   tour,
-  onSelect,
   onBook,
 }: {
   tour: TourPackageWithGalleries;
-  onSelect: (tour: TourPackageWithGalleries) => void;
   onBook: (tour: TourPackageWithGalleries) => void;
 }) {
   const hasDiscount = tour.discount_price !== null && tour.discount_price < tour.price;
@@ -297,22 +292,21 @@ function PackageCard({
 
   return (
     <Card padding="none" className="group flex min-w-0 flex-col overflow-hidden transition-colors duration-200 hover:border-border-strong motion-reduce:transition-none">
-      <button
-        type="button"
-        onClick={() => onSelect(tour)}
-        aria-label={`Lihat detail paket ${tour.title}`}
+      <Link
+        to={packageDetailPath(tour.slug)}
+        aria-label={`Lihat detail paket ${tour.title} di ${tour.destination}`}
         className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-subtle text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <img
           src={tour.thumbnail_url || fallbackImage}
-          alt={tour.title}
+          alt={`Paket wisata ${tour.destination}: ${tour.title}`}
           className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
           loading="lazy"
           onError={(event) => { event.currentTarget.src = fallbackImage; }}
         />
         {tour.is_featured ? <Badge variant="featured" className="pointer-events-none absolute left-4 top-4">Unggulan</Badge> : null}
         {promoText ? <Badge variant="discount" className="pointer-events-none absolute right-4 top-4">{promoText}</Badge> : null}
-      </button>
+      </Link>
       <div className="flex flex-1 flex-col gap-3 p-6">
         <div className="flex items-center gap-2 text-caption text-muted-foreground">
           <span className="inline-flex min-w-0 items-center gap-1"><MapPin aria-hidden="true" className="size-4 shrink-0 text-tertiary-foreground" /><span className="truncate">{tour.destination}</span></span>
@@ -320,13 +314,12 @@ function PackageCard({
           <span className="inline-flex shrink-0 items-center gap-1"><Clock3 aria-hidden="true" className="size-4 text-tertiary-foreground" />{tour.duration_days} Hari</span>
         </div>
         <div className="min-h-[84px] space-y-2">
-          <button
-            type="button"
-            onClick={() => onSelect(tour)}
+          <Link
+            to={packageDetailPath(tour.slug)}
             className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <h3 className="line-clamp-2 font-heading text-h4 text-foreground">{tour.title}</h3>
-          </button>
+          </Link>
           <p className="line-clamp-2 text-body-s text-muted-foreground">{tour.summary || 'Jelajahi destinasi pilihan bersama perjalanan yang nyaman dan berkesan.'}</p>
         </div>
         <div className="mt-auto space-y-3 border-t border-border/60 pt-3">
@@ -342,14 +335,12 @@ function PackageCard({
             ) : null}
           </div>
           <div className="grid grid-cols-2 gap-2.5">
-            <Button
-              size="md"
-              variant="outline"
-              className="h-11 w-full min-w-0 px-2 text-body-s"
-              onClick={() => onSelect(tour)}
+            <Link
+              to={packageDetailPath(tour.slug)}
+              className={buttonStyles({ variant: 'outline', size: 'md', className: 'h-11 w-full min-w-0 px-2 text-body-s' })}
             >
               Lihat Detail
-            </Button>
+            </Link>
             <Button
               size="md"
               variant="primary"

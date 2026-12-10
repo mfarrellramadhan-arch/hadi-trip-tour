@@ -1,0 +1,121 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - link "Hadi Trip, kembali ke beranda" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - text: Hadi Trip
+      - navigation "Navigasi utama" [ref=e7]:
+        - link "Paket" [ref=e8] [cursor=pointer]:
+          - /url: /#paket-wisata
+        - link "Mengapa Kami" [ref=e9] [cursor=pointer]:
+          - /url: /#keunggulan
+        - link "Galeri" [ref=e10] [cursor=pointer]:
+          - /url: /#galeri
+        - link "Testimoni" [ref=e11] [cursor=pointer]:
+          - /url: /#testimoni
+        - link "Kontak" [ref=e12] [cursor=pointer]:
+          - /url: /#kontak
+      - button "Chat WhatsApp" [ref=e14] [cursor=pointer]
+  - main [ref=e15]:
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - img "Pemandangan perjalanan wisata di Indonesia" [ref=e19]
+        - generic [ref=e21]:
+          - heading "Wujudkan Liburan Indonesia yang Lebih Terencana" [level=1] [ref=e22]
+          - paragraph [ref=e23]: Konsultasikan rute dan budget Anda gratis lewat WhatsApp. Nikmati itinerary yang jelas, rincian harga transparan tanpa biaya tersembunyi, dan pendampingan tim kami sejak persiapan hingga perjalanan.
+          - generic [ref=e24]:
+            - button "Lihat Paket Wisata" [ref=e25] [cursor=pointer]
+            - button "Tanya via WhatsApp" [ref=e28] [cursor=pointer]
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]: Destinasi
+          - combobox "Destinasi" [ref=e34]:
+            - generic: Pilih destinasi
+        - generic [ref=e37]:
+          - generic [ref=e38]: Durasi
+          - combobox "Durasi" [ref=e39]:
+            - generic: Pilih durasi
+        - button "Cari Paket" [ref=e42] [cursor=pointer]
+      - paragraph [ref=e46]:
+        - generic "Memuat jumlah paket" [ref=e47]
+    - generic [ref=e49]:
+      - region "Paket Unggulan" [ref=e50]:
+        - generic [ref=e51]:
+          - generic [ref=e52]:
+            - heading "Paket Unggulan" [level=2] [ref=e53]
+            - paragraph [ref=e54]: Pilihan perjalanan dengan itinerary terencana, harga jelas, dan dukungan tim yang siap membantu Anda.
+          - link "Lihat semua paket" [ref=e55] [cursor=pointer]:
+            - /url: "#semua-paket"
+        - generic "Memuat paket wisata" [ref=e56]
+      - region "Semua Paket Wisata" [ref=e64]:
+        - generic [ref=e65]:
+          - heading "Semua Paket Wisata" [level=2] [ref=e66]
+          - group "Filter destinasi" [ref=e68]:
+            - button "Semua" [pressed] [ref=e69]
+        - generic "Memuat paket wisata" [ref=e70]
+    - generic [ref=e114]:
+      - generic [ref=e116]:
+        - heading "Perjalanan Tenang, Biaya Lebih Terukur" [level=2] [ref=e117]
+        - paragraph [ref=e118]: Konsultasikan rute dan anggaran Anda gratis melalui WhatsApp. Kami bantu menyusun itinerary yang jelas, menyesuaikan pilihan dengan budget, dan menjelaskan harga tanpa biaya tersembunyi sebelum Anda memesan.
+      - generic [ref=e119]:
+        - generic [ref=e125]:
+          - heading "Itinerary Transparan" [level=3] [ref=e126]
+          - paragraph [ref=e127]: Rute, durasi, dan agenda harian jelas sebelum Anda berangkat.
+        - generic [ref=e133]:
+          - heading "Harga Jelas Tanpa Biaya Tersembunyi" [level=3] [ref=e134]
+          - paragraph [ref=e135]: Ketahui yang termasuk dan tidak termasuk, sejak awal pemesanan.
+        - generic [ref=e141]:
+          - heading "Konsultasi Gratis via WhatsApp" [level=3] [ref=e142]
+          - paragraph [ref=e143]: Diskusikan rute, jadwal, dan anggaran dengan tim kami sebelum memilih paket.
+        - generic [ref=e151]:
+          - heading "Grup Kecil, Jadwal Fleksibel" [level=3] [ref=e152]
+          - paragraph [ref=e153]: Nikmati perjalanan yang lebih personal dengan pilihan jadwal Anda.
+    - generic [ref=e155]:
+      - generic [ref=e156]:
+        - heading "Momen Nyata di Setiap Perjalanan" [level=2] [ref=e157]
+        - paragraph [ref=e158]: Lihat pengalaman seru para traveler saat menjelajahi destinasi pilihan bersama kami.
+      - generic "Memuat galeri" [ref=e159]
+    - generic [ref=e166]:
+      - heading "Cerita dari Para Traveler" [level=2] [ref=e169]
+      - generic "Memuat testimoni" [ref=e170]
+    - generic [ref=e188]:
+      - generic [ref=e190]:
+        - generic [ref=e191]:
+          - heading "Rencanakan Perjalanan dengan Yakin" [level=2] [ref=e192]
+          - paragraph [ref=e193]: Konsultasikan rute dan budget secara gratis via WhatsApp. Kami bantu menyusun itinerary yang jelas dan memberikan rincian harga transparan tanpa biaya tersembunyi sebelum Anda memesan.
+        - button "Konsultasi Gratis via WhatsApp" [ref=e195] [cursor=pointer]
+      - generic "Memuat informasi kontak" [ref=e199]
+  - contentinfo [ref=e224]:
+    - generic [ref=e225]:
+      - generic [ref=e226]:
+        - generic [ref=e227]:
+          - link "Hadi Trip" [ref=e228] [cursor=pointer]:
+            - /url: /
+          - paragraph [ref=e229]: Paket wisata dengan itinerary jelas, harga transparan, dan konsultasi gratis sebelum Anda memesan.
+        - navigation "Navigasi footer" [ref=e230]:
+          - heading "Navigasi" [level=3] [ref=e231]
+          - list [ref=e232]:
+            - listitem [ref=e233]:
+              - link "Paket" [ref=e234] [cursor=pointer]:
+                - /url: /#paket-wisata
+            - listitem [ref=e235]:
+              - link "Mengapa Kami" [ref=e236] [cursor=pointer]:
+                - /url: /#keunggulan
+            - listitem [ref=e237]:
+              - link "Galeri" [ref=e238] [cursor=pointer]:
+                - /url: /#galeri
+            - listitem [ref=e239]:
+              - link "Testimoni" [ref=e240] [cursor=pointer]:
+                - /url: /#testimoni
+            - listitem [ref=e241]:
+              - link "Kontak" [ref=e242] [cursor=pointer]:
+                - /url: /#kontak
+        - generic [ref=e243]:
+          - heading "Kontak" [level=3] [ref=e244]
+          - generic "Memuat informasi kontak" [ref=e245]
+        - generic [ref=e248]:
+          - heading "Sosial" [level=3] [ref=e249]
+          - generic "Memuat informasi sosial" [ref=e250]
+      - paragraph [ref=e252]: © 2026 Hadi Trip. Seluruh hak cipta dilindungi.
+  - link [aria-hidden]:
+    - /url: https://wa.me/6281234567890?text=Halo%20Hadi%20Trip%2C%20saya%20ingin%20bertanya%20mengenai%20paket%20wisata.

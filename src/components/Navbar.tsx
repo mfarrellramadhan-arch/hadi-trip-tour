@@ -4,11 +4,11 @@ import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 import { Button } from './ui';
 
 const links = [
-  { label: 'Paket', href: '#paket-wisata' },
-  { label: 'Mengapa Kami', href: '#keunggulan' },
-  { label: 'Galeri', href: '#galeri' },
-  { label: 'Testimoni', href: '#testimoni' },
-  { label: 'Kontak', href: '#kontak' },
+  { label: 'Paket', href: '/#paket-wisata' },
+  { label: 'Mengapa Kami', href: '/#keunggulan' },
+  { label: 'Galeri', href: '/#galeri' },
+  { label: 'Testimoni', href: '/#testimoni' },
+  { label: 'Kontak', href: '/#kontak' },
 ];
 
 export function Navbar() {
@@ -29,7 +29,7 @@ export function Navbar() {
   return (
     <header className={`sticky top-0 z-40 bg-background transition-[border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none ${isScrolled ? 'border-b border-border shadow-xs' : 'border-b border-transparent shadow-none'}`}>
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-5 md:h-20 md:px-8 xl:px-20">
-        <a href="#beranda" aria-label="Hadi Trip, kembali ke beranda" className="cursor-pointer font-heading text-xl font-bold leading-7 text-primary transition-colors hover:text-primary-hover active:text-primary-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <a href="/" aria-label="Hadi Trip, kembali ke beranda" className="cursor-pointer font-heading text-xl font-bold leading-7 text-primary transition-colors hover:text-primary-hover active:text-primary-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Hadi Trip
         </a>
         <nav aria-label="Navigasi utama" className="hidden items-center gap-8 lg:flex">

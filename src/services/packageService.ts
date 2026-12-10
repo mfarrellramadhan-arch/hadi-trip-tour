@@ -47,6 +47,20 @@ export async function getAllPackages(): Promise<TourPackageWithGalleries[]> {
   return (data ?? []) as TourPackageWithGalleries[];
 }
 
+export async function getPackageBySlug(slug: string): Promise<TourPackageWithGalleries | null> {
+  const { data, error } = await supabase
+    .from('tour_packages')
+    .select('*, package_galleries(*)')
+    .eq('slug', slug)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Gagal memuat detail paket: ${error.message}`);
+  }
+  return (data as TourPackageWithGalleries | null) ?? null;
+}
+
 export async function getPackageById(id: string): Promise<TourPackageWithGalleries | null> {
   const { data, error } = await supabase
     .from('tour_packages')

@@ -47,12 +47,12 @@ export function TourModal({ tour, isOpen, onClose, onBookNow }: TourModalProps) 
       <div className="space-y-8">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:row-span-2 sm:aspect-auto sm:min-h-[360px]">
-            <img src={photos[0] || fallbackImage} alt={tour.title} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
+            <img src={photos[0] || fallbackImage} alt={`Paket wisata ${tour.destination}: ${tour.title}`} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
             {tour.is_featured ? <Badge variant="featured" className="absolute left-4 top-4">Unggulan</Badge> : null}
           </div>
           {photos.slice(1, 3).map((photo, index) => (
             <div key={`${tour.id}-gallery-${index}`} className="relative hidden aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:block">
-              <img src={photo} alt={`${tour.title}, foto ${index + 2}`} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
+              <img src={photo} alt={`${tour.title} di ${tour.destination}, foto ${index + 2}`} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
             </div>
           ))}
         </div>

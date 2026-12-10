@@ -7,6 +7,7 @@ import { useToast } from '../../components/admin/ToastContext';
 import { Button, Card, Input, Textarea } from '../../components/ui';
 
 interface SettingsFormState {
+  business_name: string;
   whatsapp_number: string;
   email: string;
   office_address: string;
@@ -25,6 +26,7 @@ export const AdminSettingsPage: React.FC = () => {
   });
 
   const [form, setForm] = useState<SettingsFormState>({
+    business_name: '',
     whatsapp_number: '',
     email: '',
     office_address: '',
@@ -37,6 +39,7 @@ export const AdminSettingsPage: React.FC = () => {
   useEffect(() => {
     if (settingsMap) {
       setForm({
+        business_name: settingsMap.business_name ?? '',
         whatsapp_number: settingsMap.whatsapp_number ?? '',
         email: settingsMap.email ?? '',
         office_address: settingsMap.office_address ?? '',
@@ -50,6 +53,7 @@ export const AdminSettingsPage: React.FC = () => {
   const saveMutation = useMutation({
     mutationFn: () =>
       updateSettingsBatch([
+        { key: 'business_name', value: form.business_name.trim() },
         { key: 'whatsapp_number', value: form.whatsapp_number.trim() },
         { key: 'email', value: form.email.trim() },
         { key: 'office_address', value: form.office_address.trim() },
@@ -109,6 +113,14 @@ export const AdminSettingsPage: React.FC = () => {
           }}
           className="space-y-5"
         >
+          <Input
+            label="Nama Bisnis"
+            type="text"
+            value={form.business_name}
+            onChange={(e) => setForm((p) => ({ ...p, business_name: e.target.value }))}
+            placeholder="Hadi Tour Indonesia"
+          />
+
           <Input
             label="Nomor WhatsApp Admin (Format: 628xxx)"
             type="tel"

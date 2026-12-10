@@ -2,7 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
+import { PackageDetailPage } from './pages/PackageDetailPage.tsx';
 import './index.css';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.tsx';
 import { AdminLayout } from './components/admin/AdminLayout.tsx';
@@ -27,32 +29,37 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Public Business Profile */}
-            <Route path="/" element={<App />} />
+      <HelmetProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public Business Profile */}
+              <Route path="/" element={<App />} />
 
-            {/* Admin Auth */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
+              {/* Public Package Detail */}
+              <Route path="/paket/:slug" element={<PackageDetailPage />} />
 
-            {/* Protected Admin Dashboard */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<AdminOverviewPage />} />
-                <Route path="packages" element={<AdminPackagesPage />} />
-                <Route path="bookings" element={<AdminBookingsPage />} />
-                <Route path="testimonials" element={<AdminTestimonialsPage />} />
-                <Route path="gallery" element={<AdminGalleryPage />} />
-                <Route path="settings" element={<AdminSettingsPage />} />
+              {/* Admin Auth */}
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+
+              {/* Protected Admin Dashboard */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminOverviewPage />} />
+                  <Route path="packages" element={<AdminPackagesPage />} />
+                  <Route path="bookings" element={<AdminBookingsPage />} />
+                  <Route path="testimonials" element={<AdminTestimonialsPage />} />
+                  <Route path="gallery" element={<AdminGalleryPage />} />
+                  <Route path="settings" element={<AdminSettingsPage />} />
+                </Route>
               </Route>
-            </Route>
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </ToastProvider>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
+      </HelmetProvider>
     </QueryClientProvider>
   </StrictMode>
 );

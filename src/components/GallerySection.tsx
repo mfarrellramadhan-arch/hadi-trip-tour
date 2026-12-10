@@ -94,7 +94,7 @@ function GalleryTile({ gallery, featured, onClick }: { gallery: TripGallery; fea
     >
       <img
         src={gallery.image_url}
-        alt={`${gallery.location} — ${gallery.caption}`}
+        alt={`${gallery.caption} - ${gallery.location}`}
         loading="lazy"
         decoding="async"
         className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -148,7 +148,7 @@ function GalleryLightbox({
       {gallery ? (
         <div className="space-y-5">
           <div className="relative overflow-hidden rounded-lg bg-subtle">
-            <img src={gallery.image_url} alt={`${gallery.location} — ${gallery.caption}`} className="mx-auto max-h-[55dvh] w-full object-contain" />
+            <img src={gallery.image_url} alt={`${gallery.caption} - ${gallery.location}`} className="mx-auto max-h-[55dvh] w-full object-contain" />
             <button type="button" onClick={onPrevious} aria-label="Sebelumnya" className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-scrim text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <ArrowLeft aria-hidden="true" className="size-5" />
             </button>

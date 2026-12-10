@@ -2,11 +2,11 @@ import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 import { formatWhatsAppDisplay } from '../lib/format';
 
 const footerLinks = [
-  { label: 'Paket', href: '#paket-wisata' },
-  { label: 'Mengapa Kami', href: '#keunggulan' },
-  { label: 'Galeri', href: '#galeri' },
-  { label: 'Testimoni', href: '#testimoni' },
-  { label: 'Kontak', href: '#kontak' },
+  { label: 'Paket', href: '/#paket-wisata' },
+  { label: 'Mengapa Kami', href: '/#keunggulan' },
+  { label: 'Galeri', href: '/#galeri' },
+  { label: 'Testimoni', href: '/#testimoni' },
+  { label: 'Kontak', href: '/#kontak' },
 ];
 
 export function Footer() {
@@ -19,7 +19,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1280px] px-5 pb-8 pt-16 md:px-8 md:pt-16 xl:px-20">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1.2fr_0.8fr] lg:gap-8">
           <div className="space-y-3">
-            <a href="#beranda" className="inline-flex font-heading text-xl font-bold leading-7 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground">Hadi Trip</a>
+            <a href="/" className="inline-flex font-heading text-xl font-bold leading-7 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground">Hadi Trip</a>
             <p className="max-w-xs text-body-s text-primary-foreground/70">Paket wisata dengan itinerary jelas, harga transparan, dan konsultasi gratis sebelum Anda memesan.</p>
           </div>
           <nav aria-label="Navigasi footer" className="space-y-4">
