@@ -49,7 +49,7 @@ export function TourSection({ onBookTour, destinationFilter, durationFilter, onC
 
   return (
     <section id="paket-wisata" className="bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12 xl:px-20">
+      <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
         {isLoading || isError || featuredPackages.length > 0 ? (
           <section aria-labelledby="featured-heading" className="space-y-8 md:space-y-10">
             <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -323,16 +323,14 @@ function PackageCard({
           <p className="line-clamp-2 text-body-s text-muted-foreground">{tour.summary || 'Jelajahi destinasi pilihan bersama perjalanan yang nyaman dan berkesan.'}</p>
         </div>
         <div className="mt-auto space-y-3 border-t border-border/60 pt-3">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-            <div className="min-w-0">
-              <p className="text-caption text-tertiary-foreground">Mulai dari</p>
-              <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">
-                {formatRupiah(price)} <span className="text-caption font-medium text-muted-foreground">/orang</span>
-              </p>
-            </div>
+          <div className="min-w-0">
+            <p className="text-caption text-tertiary-foreground">Mulai dari</p>
             {referencePrice != null ? (
-              <p className="pb-0.5 text-body-s text-tertiary-foreground line-through tabular-nums">{formatRupiah(referencePrice)}</p>
+              <p className="text-body-s text-tertiary-foreground line-through tabular-nums">{formatRupiah(referencePrice)}</p>
             ) : null}
+            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">
+              {formatRupiah(price)} <span className="text-caption font-medium text-muted-foreground">/orang</span>
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <Link

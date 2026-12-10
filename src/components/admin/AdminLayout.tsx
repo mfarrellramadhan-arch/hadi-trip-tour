@@ -115,7 +115,7 @@ export const AdminLayout: React.FC = () => {
           variant="ghost"
           size="sm"
           onClick={() => setSidebarOpen(false)}
-          className="absolute right-4 top-4 z-10 size-9 p-0"
+          className="absolute right-3 top-3 z-10 size-11 p-0"
           aria-label="Tutup menu"
         >
           <X aria-hidden="true" className="size-5" />

@@ -119,13 +119,13 @@ export function AdminGalleryPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                   <div className="flex items-center gap-2">
                     <span className="text-caption text-muted-foreground">Urutan {item.display_order}</span>
-                    <Button type="button" variant="outline" size="icon" className="size-9" aria-label={`Naikkan urutan ${item.caption}`} onClick={() => changeOrder(item, -1)} disabled={item.display_order === 0 || updateMutation.isPending}><ChevronUp aria-hidden="true" className="size-4" /></Button>
-                    <Button type="button" variant="outline" size="icon" className="size-9" aria-label={`Turunkan urutan ${item.caption}`} onClick={() => changeOrder(item, 1)} disabled={updateMutation.isPending}><ChevronDown aria-hidden="true" className="size-4" /></Button>
+                    <Button type="button" variant="outline" size="icon" className="size-11" aria-label={`Naikkan urutan ${item.caption}`} onClick={() => changeOrder(item, -1)} disabled={item.display_order === 0 || updateMutation.isPending}><ChevronUp aria-hidden="true" className="size-4" /></Button>
+                    <Button type="button" variant="outline" size="icon" className="size-11" aria-label={`Turunkan urutan ${item.caption}`} onClick={() => changeOrder(item, 1)} disabled={updateMutation.isPending}><ChevronDown aria-hidden="true" className="size-4" /></Button>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button type="button" variant="ghost" size="sm" onClick={() => toggleActive(item)} disabled={updateMutation.isPending}>{item.is_active ? 'Nonaktifkan' : 'Aktifkan'}</Button>
-                    <Button type="button" variant="ghost" size="icon" className="size-9" aria-label={`Edit foto ${item.caption}`} onClick={() => openEdit(item)}><Pencil aria-hidden="true" className="size-4" /></Button>
-                    <Button type="button" variant="ghost" size="icon" className="size-9 text-destructive hover:bg-danger-bg" aria-label={`Hapus foto ${item.caption}`} onClick={() => setDeleteTarget(item)}><Trash2 aria-hidden="true" className="size-4" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={`Edit foto ${item.caption}`} onClick={() => openEdit(item)}><Pencil aria-hidden="true" className="size-4" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 text-destructive hover:bg-danger-bg" aria-label={`Hapus foto ${item.caption}`} onClick={() => setDeleteTarget(item)}><Trash2 aria-hidden="true" className="size-4" /></Button>
                   </div>
                 </div>
               </div>

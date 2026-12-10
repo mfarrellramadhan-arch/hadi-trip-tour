@@ -143,7 +143,7 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
         <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">{formatRupiah(totalPrice)}</p>
       </div>
       <Button type="submit" form="tour-booking-form" size="md" className="sm:h-[52px] sm:px-7" isLoading={isPending}>
-        {isPending ? 'Memproses...' : <><span className="sm:hidden">Pesan</span><span className="hidden sm:inline">Simpan &amp; lanjut ke WhatsApp</span></>}
+        {isPending ? 'Memproses...' : <><span className="sm:hidden">Lanjut ke WhatsApp</span><span className="hidden sm:inline">Simpan &amp; lanjut ke WhatsApp</span></>}
       </Button>
     </div>
   );
