@@ -14,6 +14,8 @@ interface SettingsFormState {
   instagram_url: string;
   hero_banner_url: string;
   bank_info: string;
+  shuttle_section_title: string;
+  shuttle_section_subtitle: string;
 }
 
 export const AdminSettingsPage: React.FC = () => {
@@ -33,6 +35,8 @@ export const AdminSettingsPage: React.FC = () => {
     instagram_url: '',
     hero_banner_url: '',
     bank_info: '',
+    shuttle_section_title: '',
+    shuttle_section_subtitle: '',
   });
   const [uploadingBanner, setUploadingBanner] = useState(false);
 
@@ -46,6 +50,8 @@ export const AdminSettingsPage: React.FC = () => {
         instagram_url: settingsMap.instagram_url ?? '',
         hero_banner_url: settingsMap.hero_banner_url ?? '',
         bank_info: settingsMap.bank_info ?? '',
+        shuttle_section_title: settingsMap.shuttle_section_title ?? '',
+        shuttle_section_subtitle: settingsMap.shuttle_section_subtitle ?? '',
       });
     }
   }, [settingsMap]);
@@ -60,6 +66,8 @@ export const AdminSettingsPage: React.FC = () => {
         { key: 'instagram_url', value: form.instagram_url.trim() },
         { key: 'hero_banner_url', value: form.hero_banner_url.trim() },
         { key: 'bank_info', value: form.bank_info.trim() },
+        { key: 'shuttle_section_title', value: form.shuttle_section_title.trim() },
+        { key: 'shuttle_section_subtitle', value: form.shuttle_section_subtitle.trim() },
       ]),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] });
@@ -187,6 +195,29 @@ export const AdminSettingsPage: React.FC = () => {
                 onChange={handleBannerUpload}
               />
             </label>
+          </div>
+
+          <div className="pt-4 border-t border-border space-y-4">
+            <div>
+              <h3 className="font-heading text-h4 text-foreground">Section Antar Jemput</h3>
+              <p className="text-body-s text-muted-foreground mt-0.5">
+                Judul dan deskripsi yang tampil pada section Antar Jemput di halaman publik.
+              </p>
+            </div>
+            <Input
+              label="Judul Section Antar Jemput"
+              type="text"
+              value={form.shuttle_section_title}
+              onChange={(e) => setForm((p) => ({ ...p, shuttle_section_title: e.target.value }))}
+              placeholder="Antar Jemput Bandara & Stasiun"
+            />
+            <Textarea
+              label="Deskripsi Section Antar Jemput"
+              rows={2}
+              value={form.shuttle_section_subtitle}
+              onChange={(e) => setForm((p) => ({ ...p, shuttle_section_subtitle: e.target.value }))}
+              placeholder="Layanan private transfer tepat waktu dengan armada nyaman, driver berpengalaman, dan tarif flat per mobil."
+            />
           </div>
 
           <div className="pt-4 border-t border-border flex justify-end">

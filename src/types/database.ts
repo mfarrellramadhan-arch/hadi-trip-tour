@@ -211,6 +211,7 @@ export type Database = {
           original_price?: number | null
           price: number
           promo_label?: string | null
+          service_type: 'tour' | 'shuttle'
           slug: string
           summary: string | null
           thumbnail_url: string | null
@@ -230,6 +231,7 @@ export type Database = {
           original_price?: number | null
           price: number
           promo_label?: string | null
+          service_type?: 'tour' | 'shuttle'
           slug: string
           summary?: string | null
           thumbnail_url?: string | null
@@ -249,6 +251,7 @@ export type Database = {
           original_price?: number | null
           price?: number
           promo_label?: string | null
+          service_type?: 'tour' | 'shuttle'
           slug?: string
           summary?: string | null
           thumbnail_url?: string | null

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router-do
 import {
   LayoutDashboard,
   Map,
+  Car,
   CalendarCheck,
   MessageSquareQuote,
   Images,
@@ -18,6 +19,7 @@ import { Button } from '../ui';
 const NAV_ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/packages', label: 'Paket Wisata', title: 'Kelola Paket', icon: Map, end: false },
+  { to: '/admin/shuttle', label: 'Antar Jemput', title: 'Kelola Antar Jemput', icon: Car, end: false },
   { to: '/admin/bookings', label: 'Pemesanan', icon: CalendarCheck, end: false },
   { to: '/admin/testimonials', label: 'Testimoni', icon: MessageSquareQuote, end: false },
   { to: '/admin/gallery', label: 'Galeri Perjalanan', icon: Images, end: false },
@@ -65,7 +67,7 @@ export const AdminLayout: React.FC = () => {
                 }`
               }
             >
-              <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />
+              <Icon aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
               {item.label}
             </NavLink>
           );
@@ -81,7 +83,7 @@ export const AdminLayout: React.FC = () => {
           disabled={loggingOut}
           isLoading={loggingOut}
         >
-          {!loggingOut && <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />}
+          {!loggingOut && <LogOut aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />}
           {loggingOut ? 'Keluar...' : 'Keluar'}
         </Button>
       </div>
@@ -146,7 +148,7 @@ export const AdminLayout: React.FC = () => {
             rel="noopener noreferrer"
             className="hidden min-h-11 items-center gap-2 rounded-md px-4 text-label text-primary transition-colors hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
           >
-            <ExternalLink aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            <ExternalLink aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             Lihat Situs
           </Link>
         </header>

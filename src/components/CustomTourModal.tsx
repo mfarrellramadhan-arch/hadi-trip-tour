@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Check, Plus } from 'lucide-react';
 import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 
 interface CustomTourModalProps {
@@ -116,8 +117,14 @@ Mohon bantu susun estimasi itinerary harian dan penawaran harga terbaik. Terima 
                         : 'bg-[#FAF9F5] dark:bg-[#1E232B] text-[#334155] dark:text-[#94A3B8] border border-[#E9DFCE] dark:border-[#282E38] hover:border-[#B8860B]'
                     }`}
                   >
-                    {selected ? '✓ ' : '+ '}
-                    {dest}
+                    <span className="inline-flex items-center gap-1.5">
+                      {selected ? (
+                        <Check aria-hidden="true" className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                      ) : (
+                        <Plus aria-hidden="true" className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                      )}
+                      {dest}
+                    </span>
                   </button>
                 );
               })}

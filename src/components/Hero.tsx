@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowDown, MessageCircle, Search } from 'lucide-react';
+import { ArrowDown, Search } from 'lucide-react';
+import { WhatsAppIcon } from './icons/BrandIcons';
 import { Button, Card, Select } from './ui';
 import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 import type { TourPackageWithGalleries } from '../services/packageService';
@@ -41,7 +42,16 @@ export function Hero({ packages, isLoading, onSearch }: HeroProps) {
             <div className="flex flex-col gap-3 pt-2 sm:flex-row">
               <Button size="lg" onClick={() => document.getElementById('paket-wisata')?.scrollIntoView()}>
                 Lihat Paket Wisata
-                <ArrowDown aria-hidden="true" className="size-4" />
+                <ArrowDown aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-primary-foreground/50 bg-surface/95 text-foreground hover:bg-surface"
+                onClick={() => document.getElementById('antar-jemput')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                Antar Jemput Bandara
+                <ArrowDown aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               </Button>
               <Button
                 size="lg"
@@ -49,7 +59,7 @@ export function Hero({ packages, isLoading, onSearch }: HeroProps) {
                 className="border-primary-foreground/50 bg-surface/95 text-foreground hover:bg-surface"
                 onClick={() => window.open(getWhatsAppUrl(settings?.whatsapp_number, 'Halo Hadi Trip, saya ingin bertanya tentang paket wisata.'), '_blank', 'noopener,noreferrer')}
               >
-                <MessageCircle aria-hidden="true" className="size-4" />
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 Tanya via WhatsApp
               </Button>
             </div>
@@ -84,7 +94,7 @@ export function Hero({ packages, isLoading, onSearch }: HeroProps) {
             wrapperClassName="gap-1"
           />
           <Button size="md" className="w-full md:w-auto" onClick={() => onSearch(destination, duration)}>
-            <Search aria-hidden="true" className="size-4" />
+            <Search aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             Cari Paket
           </Button>
         </Card>

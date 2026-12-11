@@ -38,7 +38,7 @@ export function GallerySection({ packages, onSelectTour }: GallerySectionProps) 
   const activeGallery = activeIndex === null ? null : galleries?.[activeIndex] ?? null;
 
   return (
-    <section id="galeri" className="bg-surface py-16 md:py-24">
+    <section id="galeri" className="scroll-mt-24 bg-surface py-16 md:py-24">
       <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
         <header className="mb-8 md:mb-10">
           <h2 className="font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-[42px]">
@@ -150,15 +150,15 @@ function GalleryLightbox({
           <div className="relative overflow-hidden rounded-lg bg-subtle">
             <img src={gallery.image_url} alt={`${gallery.caption} - ${gallery.location}`} className="mx-auto max-h-[55dvh] w-full object-contain" />
             <button type="button" onClick={onPrevious} aria-label="Sebelumnya" className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-scrim text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <ArrowLeft aria-hidden="true" className="size-5" />
+              <ArrowLeft aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
             </button>
             <button type="button" onClick={onNext} aria-label="Berikutnya" className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-scrim text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <ArrowRight aria-hidden="true" className="size-5" />
+              <ArrowRight aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
             </button>
           </div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 space-y-2">
-              <p className="inline-flex items-center gap-2 text-body-s font-semibold text-foreground"><MapPin aria-hidden="true" className="size-4 text-primary" />{gallery.location}</p>
+              <p className="inline-flex items-center gap-2 text-body-s font-semibold text-foreground"><MapPin aria-hidden="true" className="w-4 h-4 shrink-0 text-primary" strokeWidth={1.75} />{gallery.location}</p>
               {gallery.trip_date ? <p className="text-caption tabular-nums text-muted-foreground">{formatTripDate(gallery.trip_date)}</p> : null}
               <p className="max-w-prose text-body-m text-muted-foreground">{gallery.caption}</p>
             </div>

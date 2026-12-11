@@ -58,7 +58,7 @@ export const AdminLoginPage: React.FC = () => {
           to="/"
           className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-md text-body-s text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
           Kembali ke Halaman Utama
         </Link>
 
@@ -89,7 +89,7 @@ export const AdminLoginPage: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@haditourtravel.id"
-              leadingIcon={<Mail aria-hidden="true" className="size-5" strokeWidth={1.5} />}
+              leadingIcon={<Mail aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />}
             />
 
             <Input
@@ -100,7 +100,7 @@ export const AdminLoginPage: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan password"
-              leadingIcon={<Lock aria-hidden="true" className="size-5" strokeWidth={1.5} />}
+              leadingIcon={<Lock aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />}
               trailingElement={
                 <button
                   type="button"
@@ -110,9 +110,9 @@ export const AdminLoginPage: React.FC = () => {
                   className="absolute right-0 top-0 inline-flex size-12 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   {showPassword ? (
-                    <EyeOff aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                    <EyeOff aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
                   ) : (
-                    <Eye aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                    <Eye aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
                   )}
                 </button>
               }

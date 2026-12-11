@@ -21,6 +21,29 @@ export interface TourPackageWithGalleries extends TourPackageRow {
   package_galleries: PackageGalleryRow[];
 }
 
+export function buildPackagePhotos(
+  thumbnailUrl: string | null | undefined,
+  galleries: PackageGalleryRow[] | null | undefined,
+): string[] {
+  const sortedGalleries = [...(galleries ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+  const seen = new Set<string>();
+  const photos: string[] = [];
+
+  const addUrl = (url: string | null | undefined) => {
+    const trimmed = url?.trim();
+    if (!trimmed || seen.has(trimmed)) return;
+    seen.add(trimmed);
+    photos.push(trimmed);
+  };
+
+  addUrl(thumbnailUrl);
+  for (const gallery of sortedGalleries) {
+    addUrl(gallery.image_url);
+  }
+
+  return photos;
+}
+
 export async function getPublicPackages(): Promise<TourPackageWithGalleries[]> {
   const { data, error } = await supabase
     .from('tour_packages')

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Check, ChevronDown, Copy, MessageCircle } from 'lucide-react';
+import { Check, ChevronDown, Copy } from 'lucide-react';
+import { WhatsAppIcon } from './icons/BrandIcons';
 import { Button, Card, buttonStyles } from './ui';
 import { formatDateLong, formatRupiah } from '../lib/format';
 
@@ -55,7 +56,7 @@ export function BookingSuccessContent({ data }: BookingSuccessContentProps) {
     <section className="space-y-6" aria-label="Konfirmasi pemesanan berhasil">
       <div className="flex flex-col items-center gap-3 text-center">
         <span className="inline-flex size-14 items-center justify-center rounded-full bg-success-bg text-success-fg">
-          <Check aria-hidden="true" className="size-7" strokeWidth={1.5} />
+          <Check aria-hidden="true" className="w-7 h-7 shrink-0" strokeWidth={1.75} />
         </span>
         <div className="space-y-1">
           <h3 className="font-heading text-h4 text-foreground">Pesanan Berhasil Dibuat</h3>
@@ -77,9 +78,9 @@ export function BookingSuccessContent({ data }: BookingSuccessContentProps) {
             aria-label={copied ? 'Kode booking tersalin' : 'Salin kode booking'}
           >
             {copied ? (
-              <Check aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              <Check aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             ) : (
-              <Copy aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              <Copy aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             )}
             <span aria-live="polite">{copied ? 'Tersalin' : 'Salin Kode'}</span>
           </Button>
@@ -113,8 +114,8 @@ export function BookingSuccessContent({ data }: BookingSuccessContentProps) {
           <span>Lihat pesan yang akan dikirim</span>
           <ChevronDown
             aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open:rotate-180"
-            strokeWidth={1.5}
+            className="w-4 h-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open:rotate-180"
+            strokeWidth={1.75}
           />
         </summary>
         <div className="border-t border-border px-4 py-3">
@@ -145,7 +146,7 @@ export function BookingSuccessFooter({ whatsappUrl, onClose }: BookingSuccessFoo
         rel="noopener noreferrer"
         className={buttonStyles({ size: 'lg', className: 'w-full sm:flex-1' })}
       >
-        <MessageCircle aria-hidden="true" className="size-5" strokeWidth={1.5} />
+        <WhatsAppIcon className="w-5 h-5 shrink-0" />
         Lanjut ke WhatsApp Sekarang
       </a>
     </div>

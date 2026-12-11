@@ -6,10 +6,12 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeft, ChevronRight, Clock3, MapPin } from 'lucide-react';
 import { getPublicPackages } from '../services/packageService';
 import type { ItineraryDay, TourPackageWithGalleries } from '../services/packageService';
+import { usePublicSettings } from '../hooks/usePublicSettings';
 import { formatRupiah } from '../lib/format';
 import { packageDetailPath } from '../lib/seo';
-import { Badge, Button, Card, SegmentedFilter, buttonStyles } from './ui';
+import { Badge, Button, buttonStyles, Card, SegmentedFilter } from './ui';
 import { PublicReveal } from './PublicReveal';
+import { TourModal } from './TourModal';
 
 interface TourSectionProps {
   onBookTour: (tour: TourPackageWithGalleries) => void;
@@ -32,23 +34,30 @@ export function TourSection({ onBookTour, destinationFilter, durationFilter, onC
     queryKey: ['public-packages'],
     queryFn: getPublicPackages,
   });
+  const { data: settings } = usePublicSettings();
+  const shuttlePackages = useMemo(() => packages.filter((item) => item.service_type === 'shuttle'), [packages]);
+  const tourPackages = useMemo(() => packages.filter((item) => item.service_type !== 'shuttle'), [packages]);
+  const shuttleSectionTitle = settings?.shuttle_section_title?.trim() || 'Antar Jemput Bandara & Stasiun';
+  const shuttleSectionSubtitle = settings?.shuttle_section_subtitle?.trim() || 'Layanan private transfer tepat waktu dengan armada nyaman, driver berpengalaman, dan tarif flat per mobil.';
   const [selectedDestination, setSelectedDestination] = useState('');
   const [visibleCount, setVisibleCount] = useState(6);
-  const destinations = useMemo(() => Array.from(new Set(packages.map((item) => item.destination).filter(Boolean))).sort(), [packages]);
+  const [detailPackage, setDetailPackage] = useState<TourPackageWithGalleries | null>(null);
+  const destinations = useMemo(() => Array.from(new Set(tourPackages.map((item) => item.destination).filter(Boolean))).sort(), [tourPackages]);
   const activeDestination = destinationFilter || selectedDestination;
-  const filteredPackages = packages.filter((tour) => {
+  const filteredPackages = tourPackages.filter((tour) => {
     const matchesDestination = !activeDestination || tour.destination === activeDestination;
     const matchesDuration = !durationFilter || String(tour.duration_days) === durationFilter;
     return matchesDestination && matchesDuration;
   });
-  const featuredPackages = packages.filter((tour) => tour.is_featured);
+  const featuredPackages = tourPackages.filter((tour) => tour.is_featured);
   const handleDestination = (destination: string) => {
     setSelectedDestination(destination);
     if (destinationFilter || durationFilter) onClearFilters();
   };
 
   return (
-    <section id="paket-wisata" className="bg-background py-16 md:py-24">
+    <>
+      <section id="paket-wisata" className="scroll-mt-24 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
         {isLoading || isError || featuredPackages.length > 0 ? (
           <section aria-labelledby="featured-heading" className="space-y-8 md:space-y-10">
@@ -66,7 +75,7 @@ export function TourSection({ onBookTour, destinationFilter, durationFilter, onC
             ) : isError ? (
               <AsyncError onRetry={() => void refetch()} />
             ) : (
-              <FeaturedShowcase packages={featuredPackages} onBook={onBookTour} />
+              <FeaturedShowcase packages={featuredPackages} onBook={onBookTour} onViewDetail={setDetailPackage} />
             )}
           </section>
         ) : null}
@@ -96,10 +105,10 @@ export function TourSection({ onBookTour, destinationFilter, durationFilter, onC
             </Card>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {filteredPackages.slice(0, visibleCount).map((tour, index) => (
-                  <PublicReveal key={tour.id} delay={index * 75}>
-                    <PackageCard tour={tour} onBook={onBookTour} />
+                  <PublicReveal key={tour.id} delay={index * 75} className="h-full">
+                    <PackageCard tour={tour} onBook={onBookTour} onViewDetail={setDetailPackage} />
                   </PublicReveal>
                 ))}
               </div>
@@ -113,15 +122,238 @@ export function TourSection({ onBookTour, destinationFilter, durationFilter, onC
         </section>
       </div>
     </section>
+
+      {shuttlePackages.length > 0 ? (
+        <section id="antar-jemput" aria-labelledby="shuttle-heading" className="scroll-mt-24 border-t border-border bg-subtle/40 py-16 md:py-24">
+          <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
+            <ShuttleCarousel
+              title={shuttleSectionTitle}
+              subtitle={shuttleSectionSubtitle}
+              shuttles={shuttlePackages}
+              onBook={onBookTour}
+              onViewDetail={setDetailPackage}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      <TourModal
+        tour={detailPackage}
+        isOpen={Boolean(detailPackage)}
+        onClose={() => setDetailPackage(null)}
+        onBookNow={(tour) => {
+          setDetailPackage(null);
+          onBookTour(tour);
+        }}
+      />
+    </>
+  );
+}
+
+function ShuttleCarousel({
+  title,
+  subtitle,
+  shuttles,
+  onBook,
+  onViewDetail,
+}: {
+  title: string;
+  subtitle: string;
+  shuttles: TourPackageWithGalleries[];
+  onBook: (tour: TourPackageWithGalleries) => void;
+  onViewDetail: (tour: TourPackageWithGalleries) => void;
+}) {
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: 'start',
+    loop: shuttles.length > 3,
+  });
+  const [canScroll, setCanScroll] = useState(false);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const updateScrollState = () => {
+      setCanScroll(emblaApi.canScrollPrev() || emblaApi.canScrollNext());
+    };
+    updateScrollState();
+    emblaApi.on('select', updateScrollState);
+    emblaApi.on('reInit', updateScrollState);
+    return () => {
+      emblaApi.off('select', updateScrollState);
+      emblaApi.off('reInit', updateScrollState);
+    };
+  }, [emblaApi]);
+
+  return (
+    <div className="space-y-8 md:space-y-10">
+      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-prose">
+          <Badge variant="default" className="mb-3">Layanan Transportasi</Badge>
+          <h2 id="shuttle-heading" className="mb-3 font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-[42px]">
+            {title}
+          </h2>
+          <p className="text-body-m text-muted-foreground">{subtitle}</p>
+        </div>
+        {shuttles.length >= 3 && canScroll ? (
+          <div className="flex shrink-0 justify-end gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Rute antar jemput sebelumnya"
+              onClick={() => emblaApi?.scrollPrev()}
+            >
+              <ChevronLeft aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Rute antar jemput berikutnya"
+              onClick={() => emblaApi?.scrollNext()}
+            >
+              <ChevronRight aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+            </Button>
+          </div>
+        ) : null}
+      </div>
+
+      {shuttles.length === 1 ? (
+        <div className="w-full">
+          <PublicReveal className="h-full">
+            <ShuttleCard shuttle={shuttles[0]} onBook={onBook} onViewDetail={onViewDetail} />
+          </PublicReveal>
+        </div>
+      ) : shuttles.length === 2 ? (
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+          {shuttles.map((shuttle, index) => (
+            <PublicReveal key={shuttle.id} delay={index * 75} className="h-full">
+              <ShuttleCard shuttle={shuttle} onBook={onBook} onViewDetail={onViewDetail} />
+            </PublicReveal>
+          ))}
+        </div>
+      ) : (
+        <div ref={emblaRef} className="overflow-hidden">
+          <div className="-ml-6 flex items-stretch touch-pan-y">
+            {shuttles.map((shuttle, index) => (
+              <div
+                key={shuttle.id}
+                className="min-w-0 flex-[0_0_100%] pl-6 md:flex-[0_0_50%] lg:flex-[0_0_33.333333%]"
+              >
+                <PublicReveal delay={Math.min(index, 5) * 75} className="h-full">
+                  <ShuttleCard shuttle={shuttle} onBook={onBook} onViewDetail={onViewDetail} />
+                </PublicReveal>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ShuttleCard({
+  shuttle,
+  onBook,
+  onViewDetail,
+}: {
+  shuttle: TourPackageWithGalleries;
+  onBook: (tour: TourPackageWithGalleries) => void;
+  onViewDetail: (tour: TourPackageWithGalleries) => void;
+}) {
+  const image = shuttle.thumbnail_url || shuttle.package_galleries?.[0]?.image_url || imageByDestination[shuttle.destination] || '/images/figma/figma-public-hero.png';
+  const facilities = Array.isArray(shuttle.facilities) ? shuttle.facilities.map(String).filter(Boolean) : [];
+  const promoText = shuttle.promo_label?.trim() || 'Antar Jemput';
+
+  return (
+    <Card padding="none" className="group flex h-full flex-col overflow-hidden border-border bg-surface transition-shadow duration-200 hover:shadow-md">
+      <button
+        type="button"
+        onClick={() => onViewDetail(shuttle)}
+        aria-label={`Lihat detail rute ${shuttle.title}`}
+        className="relative block aspect-[16/10] w-full cursor-pointer overflow-hidden bg-subtle text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <img
+          src={image}
+          alt={shuttle.title}
+          loading="lazy"
+          className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+          onError={(event) => { event.currentTarget.src = '/images/figma/figma-public-hero.png'; }}
+        />
+        <Badge variant="default" className="pointer-events-none absolute left-4 top-4 shadow-xs">
+          {promoText}
+        </Badge>
+      </button>
+      <div className="flex flex-1 flex-col gap-3 p-6">
+        <div className="flex items-center gap-1.5 text-caption text-muted-foreground">
+          <MapPin aria-hidden="true" className="w-4 h-4 shrink-0 text-primary" strokeWidth={1.75} />
+          <span className="truncate">{shuttle.destination}</span>
+        </div>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => onViewDetail(shuttle)}
+            className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <h3 className="line-clamp-2 min-h-[3.25rem] font-heading text-h4 text-foreground transition-colors hover:text-primary">
+              {shuttle.title}
+            </h3>
+          </button>
+          <p className="line-clamp-2 min-h-[2.5rem] text-body-s text-muted-foreground">
+            {shuttle.summary || 'Layanan antar jemput private dengan armada nyaman, driver berpengalaman, dan tarif flat per mobil.'}
+          </p>
+        </div>
+        {facilities.length > 0 ? (
+          <div className="relative my-3 py-1">
+            <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pr-4">
+              {facilities.map((item) => (
+                <span key={item} className="inline-flex shrink-0 items-center whitespace-nowrap rounded-sm bg-subtle px-3 py-1 text-xs font-medium text-foreground">
+                  {item}
+                </span>
+              ))}
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-surface to-transparent" />
+          </div>
+        ) : null}
+        <div className="mt-auto space-y-3 border-t border-border/60 pt-3">
+          <div className="min-w-0">
+            <p className="text-caption text-tertiary-foreground">Tarif flat</p>
+            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">
+              <span className="whitespace-nowrap">{formatRupiah(shuttle.price)}</span>{' '}
+              <span className="text-caption font-medium text-muted-foreground">/ mobil</span>
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              className="h-11 w-full min-w-0 px-2 text-body-s"
+              onClick={() => onViewDetail(shuttle)}
+            >
+              Lihat Detail
+            </Button>
+            <Button
+              type="button"
+              size="md"
+              variant="primary"
+              className="h-11 w-full min-w-0 px-2 text-body-s"
+              onClick={() => onBook(shuttle)}
+            >
+              Pesan
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Card>
   );
 }
 
 function FeaturedShowcase({
   packages,
   onBook,
+  onViewDetail,
 }: {
   packages: TourPackageWithGalleries[];
   onBook: (tour: TourPackageWithGalleries) => void;
+  onViewDetail: (tour: TourPackageWithGalleries) => void;
 }) {
   const autoplay = useMemo(
     () => Autoplay({
@@ -151,7 +383,7 @@ function FeaturedShowcase({
         <div className="flex items-stretch touch-pan-y">
           {packages.map((tour) => (
             <div key={tour.id} className="min-w-0 flex-[0_0_100%]">
-              <FeaturedBanner tour={tour} onBook={onBook} />
+              <FeaturedBanner tour={tour} onBook={onBook} onViewDetail={onViewDetail} />
             </div>
           ))}
         </div>
@@ -184,7 +416,7 @@ function FeaturedShowcase({
               aria-label="Paket unggulan sebelumnya"
               onClick={() => emblaApi?.scrollPrev()}
             >
-              <ChevronLeft aria-hidden="true" className="size-5" />
+              <ChevronLeft aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
             </Button>
             <Button
               variant="outline"
@@ -192,7 +424,7 @@ function FeaturedShowcase({
               aria-label="Paket unggulan berikutnya"
               onClick={() => emblaApi?.scrollNext()}
             >
-              <ChevronRight aria-hidden="true" className="size-5" />
+              <ChevronRight aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
             </Button>
           </div>
         </div>
@@ -204,29 +436,32 @@ function FeaturedShowcase({
 function FeaturedBanner({
   tour,
   onBook,
+  onViewDetail,
 }: {
   tour: TourPackageWithGalleries;
   onBook: (tour: TourPackageWithGalleries) => void;
+  onViewDetail: (tour: TourPackageWithGalleries) => void;
 }) {
-  const fallbackImage = imageByDestination[tour.destination] || '/images/figma/figma-public-hero.png';
-  const hasLegacyDiscount = tour.discount_price !== null && tour.discount_price < tour.price;
-  const salePrice = hasLegacyDiscount ? tour.discount_price as number : tour.price;
+  const basePrice = tour.price ?? 0;
+  const fallbackImage = imageByDestination[tour.destination ?? ''] || '/images/figma/figma-public-hero.png';
+  const hasLegacyDiscount = tour.discount_price != null && tour.discount_price < basePrice;
+  const salePrice = hasLegacyDiscount ? (tour.discount_price ?? basePrice) : basePrice;
   const hasOriginalPrice = tour.original_price != null && tour.original_price > salePrice;
-  const referencePrice = hasOriginalPrice ? tour.original_price as number : hasLegacyDiscount ? tour.price : null;
+  const referencePrice = hasOriginalPrice ? tour.original_price as number : hasLegacyDiscount ? basePrice : null;
   const discountPercent = referencePrice ? Math.round((1 - salePrice / referencePrice) * 100) : 0;
   const promoText = hasOriginalPrice || hasLegacyDiscount
     ? `Hemat ${discountPercent}%`
-    : tour.promo_label?.trim();
+    : tour.promo_label?.trim() || '';
   const itinerary = Array.isArray(tour.itinerary) ? tour.itinerary as unknown as ItineraryDay[] : [];
   const formatHighlight = (day: ItineraryDay, text: string) => {
     const description = text.trim();
     if (!description || !description.replace(/^hari\s*\d+\s*:?\s*/i, '').trim()) return null;
-    return /^hari\s*\d+/i.test(description) ? description : `Hari ${day.day}: ${description}`;
+    return /^hari\s*\d+/i.test(description) ? description : `Hari ${day.day ?? 1}: ${description}`;
   };
   const highlights = itinerary.flatMap((day) => {
-    const title = formatHighlight(day, day.title);
-    const activities = Array.isArray(day.activities)
-      ? day.activities.map((activity) => formatHighlight(day, activity)).filter((item): item is string => item !== null)
+    const title = formatHighlight(day, String(day?.title ?? ''));
+    const activities = Array.isArray(day?.activities)
+      ? day.activities.map((activity) => formatHighlight(day, String(activity ?? ''))).filter((item): item is string => item !== null)
       : [];
     return [...(title ? [title] : []), ...activities];
   }).slice(0, 4);
@@ -246,9 +481,9 @@ function FeaturedBanner({
       <div className="flex h-full min-w-0 flex-col justify-between p-6 lg:col-span-5 lg:p-8">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-body-s text-muted-foreground">
-            <span className="inline-flex min-w-0 items-center gap-1.5"><MapPin aria-hidden="true" className="size-4 shrink-0 text-tertiary-foreground" /><span className="truncate">{tour.destination}</span></span>
+            <span className="inline-flex min-w-0 items-center gap-1.5"><MapPin aria-hidden="true" className="w-4 h-4 shrink-0 text-tertiary-foreground" strokeWidth={1.75} /><span className="truncate">{tour.destination}</span></span>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex shrink-0 items-center gap-1.5"><Clock3 aria-hidden="true" className="size-4 text-tertiary-foreground" />{tour.duration_days} Hari</span>
+            <span className="inline-flex shrink-0 items-center gap-1.5"><Clock3 aria-hidden="true" className="w-4 h-4 shrink-0 text-tertiary-foreground" strokeWidth={1.75} />{tour.duration_days} Hari</span>
           </div>
           <h3 className="line-clamp-2 font-heading text-[28px] leading-9 font-bold tracking-tight text-foreground md:text-h2">{tour.title}</h3>
           {highlights.length > 0 ? (
@@ -267,7 +502,7 @@ function FeaturedBanner({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Button size="sm" className="min-h-11 px-3 text-body-s" onClick={() => onBook(tour)}>Pesan Sekarang</Button>
-            <Link to={packageDetailPath(tour.slug)} className={buttonStyles({ variant: 'outline', size: 'sm', className: 'min-h-11 px-3 text-body-s' })}>Lihat Detail</Link>
+            <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 text-body-s" onClick={() => onViewDetail(tour)}>Lihat Detail</Button>
           </div>
         </div>
       </div>
@@ -278,22 +513,26 @@ function FeaturedBanner({
 function PackageCard({
   tour,
   onBook,
+  onViewDetail,
 }: {
   tour: TourPackageWithGalleries;
   onBook: (tour: TourPackageWithGalleries) => void;
+  onViewDetail: (tour: TourPackageWithGalleries) => void;
 }) {
-  const hasDiscount = tour.discount_price !== null && tour.discount_price < tour.price;
-  const price = hasDiscount ? tour.discount_price as number : tour.price;
+  const basePrice = tour.price ?? 0;
+  const hasDiscount = tour.discount_price != null && tour.discount_price < basePrice;
+  const price = hasDiscount ? (tour.discount_price ?? basePrice) : basePrice;
   const hasOriginalPrice = tour.original_price != null && tour.original_price > price;
-  const referencePrice = hasOriginalPrice ? tour.original_price : hasDiscount ? tour.price : null;
+  const referencePrice = hasOriginalPrice ? tour.original_price : hasDiscount ? basePrice : null;
   const discountPercent = referencePrice ? Math.round((1 - price / referencePrice) * 100) : 0;
-  const promoText = referencePrice ? `Hemat ${discountPercent}%` : tour.promo_label?.trim();
-  const fallbackImage = imageByDestination[tour.destination] || '/images/figma/figma-public-hero.png';
+  const promoText = referencePrice ? `Hemat ${discountPercent}%` : tour.promo_label?.trim() || '';
+  const fallbackImage = imageByDestination[tour.destination ?? ''] || '/images/figma/figma-public-hero.png';
 
   return (
-    <Card padding="none" className="group flex min-w-0 flex-col overflow-hidden transition-colors duration-200 hover:border-border-strong motion-reduce:transition-none">
-      <Link
-        to={packageDetailPath(tour.slug)}
+    <Card padding="none" className="group flex h-full min-w-0 flex-col overflow-hidden transition-colors duration-200 hover:border-border-strong motion-reduce:transition-none">
+      <button
+        type="button"
+        onClick={() => onViewDetail(tour)}
         aria-label={`Lihat detail paket ${tour.title} di ${tour.destination}`}
         className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-subtle text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
@@ -306,21 +545,22 @@ function PackageCard({
         />
         {tour.is_featured ? <Badge variant="featured" className="pointer-events-none absolute left-4 top-4">Unggulan</Badge> : null}
         {promoText ? <Badge variant="discount" className="pointer-events-none absolute right-4 top-4">{promoText}</Badge> : null}
-      </Link>
+      </button>
       <div className="flex flex-1 flex-col gap-3 p-6">
         <div className="flex items-center gap-2 text-caption text-muted-foreground">
-          <span className="inline-flex min-w-0 items-center gap-1"><MapPin aria-hidden="true" className="size-4 shrink-0 text-tertiary-foreground" /><span className="truncate">{tour.destination}</span></span>
+          <span className="inline-flex min-w-0 items-center gap-1.5"><MapPin aria-hidden="true" className="w-4 h-4 shrink-0 text-tertiary-foreground" strokeWidth={1.75} /><span className="truncate">{tour.destination}</span></span>
           <span aria-hidden="true">·</span>
-          <span className="inline-flex shrink-0 items-center gap-1"><Clock3 aria-hidden="true" className="size-4 text-tertiary-foreground" />{tour.duration_days} Hari</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5"><Clock3 aria-hidden="true" className="w-4 h-4 shrink-0 text-tertiary-foreground" strokeWidth={1.75} />{tour.duration_days} Hari</span>
         </div>
-        <div className="min-h-[84px] space-y-2">
-          <Link
-            to={packageDetailPath(tour.slug)}
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => onViewDetail(tour)}
             className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <h3 className="line-clamp-2 font-heading text-h4 text-foreground">{tour.title}</h3>
-          </Link>
-          <p className="line-clamp-2 text-body-s text-muted-foreground">{tour.summary || 'Jelajahi destinasi pilihan bersama perjalanan yang nyaman dan berkesan.'}</p>
+            <h3 className="line-clamp-2 min-h-[3.25rem] font-heading text-h4 text-foreground">{tour.title}</h3>
+          </button>
+          <p className="line-clamp-2 min-h-[2.5rem] text-body-s text-muted-foreground">{tour.summary || 'Jelajahi destinasi pilihan bersama perjalanan yang nyaman dan berkesan.'}</p>
         </div>
         <div className="mt-auto space-y-3 border-t border-border/60 pt-3">
           <div className="min-w-0">
@@ -333,13 +573,17 @@ function PackageCard({
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
-            <Link
-              to={packageDetailPath(tour.slug)}
-              className={buttonStyles({ variant: 'outline', size: 'md', className: 'h-11 w-full min-w-0 px-2 text-body-s' })}
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              className="h-11 w-full min-w-0 px-2 text-body-s"
+              onClick={() => onViewDetail(tour)}
             >
               Lihat Detail
-            </Link>
+            </Button>
             <Button
+              type="button"
               size="md"
               variant="primary"
               className="h-11 w-full min-w-0 px-2 text-body-s"

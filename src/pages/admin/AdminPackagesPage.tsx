@@ -40,6 +40,7 @@ function slugify(text: string): string {
 }
 
 interface PackageFormState {
+  service_type: 'tour' | 'shuttle';
   title: string;
   slug: string;
   destination: string;
@@ -57,6 +58,7 @@ interface PackageFormState {
 }
 
 const EMPTY_FORM: PackageFormState = {
+  service_type: 'tour',
   title: '',
   slug: '',
   destination: '',
@@ -83,6 +85,7 @@ export const AdminPackagesPage: React.FC = () => {
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const tourPackages = packages.filter((pkg) => (pkg.service_type || 'tour') === 'tour');
   const [editingPkg, setEditingPkg] = useState<TourPackageWithGalleries | null>(null);
   const [form, setForm] = useState<PackageFormState>(EMPTY_FORM);
   const [pendingGalleryUrls, setPendingGalleryUrls] = useState<string[]>([]);
@@ -113,6 +116,7 @@ export const AdminPackagesPage: React.FC = () => {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const payload = {
+        service_type: form.service_type,
         title: form.title.trim(),
         slug: form.slug.trim() || slugify(form.title),
         destination: form.destination.trim(),
@@ -164,6 +168,7 @@ export const AdminPackagesPage: React.FC = () => {
         : { include: [], exclude: [] };
 
     setForm({
+      service_type: pkg.service_type || 'tour',
       title: pkg.title,
       slug: pkg.slug,
       destination: pkg.destination,
@@ -382,7 +387,7 @@ export const AdminPackagesPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {packages.map((pkg) => (
+                {tourPackages.map((pkg) => (
                   <tr key={pkg.id} className="hover:bg-subtle">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -398,7 +403,12 @@ export const AdminPackagesPage: React.FC = () => {
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-foreground">{pkg.title}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-foreground">{pkg.title}</p>
+                            <Badge variant="default">
+                              {pkg.service_type === 'shuttle' ? 'Shuttle' : 'Paket Wisata'}
+                            </Badge>
+                          </div>
                           <p className="text-xs text-tertiary-foreground font-mono">{pkg.slug}</p>
                         </div>
                       </div>
@@ -540,10 +550,44 @@ export const AdminPackagesPage: React.FC = () => {
               }}
               className="flex-1 overflow-y-auto p-6 space-y-6"
             >
+              {/* Jenis Layanan */}
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-2">
+                  Jenis Layanan *
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {([
+                    { value: 'tour', label: 'Paket Wisata' },
+                    { value: 'shuttle', label: 'Antar Jemput / Shuttle' },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          service_type: opt.value,
+                          duration_days: opt.value === 'shuttle' ? 1 : prev.duration_days,
+                          itinerary: opt.value === 'shuttle' && !editingPkg ? [] : prev.itinerary,
+                        }))
+                      }
+                      className={`rounded-md border px-4 py-2.5 text-sm font-medium transition-colors ${
+                        form.service_type === opt.value
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-surface text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Basic Info */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
-                  label="Judul Paket *"
+                  label={form.service_type === 'shuttle' ? 'Nama Rute Shuttle *' : 'Judul Paket *'}
+                  placeholder={form.service_type === 'shuttle' ? 'Antar Jemput Bandara Juanda - Malang Kota' : undefined}
                   type="text"
                   required
                   value={form.title}
@@ -594,7 +638,7 @@ export const AdminPackagesPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1">
-                    Harga Normal (IDR) *
+                    {form.service_type === 'shuttle' ? 'Harga Flat per Mobil (Rp) *' : 'Harga Normal (IDR) *'}
                   </label>
                   <input
                     type="number"
@@ -807,7 +851,14 @@ export const AdminPackagesPage: React.FC = () => {
               </div>
 
               {/* Facilities Include / Exclude */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                {form.service_type === 'shuttle' ? (
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Spesifikasi Unit &amp; Layanan</p>
+                    <p className="text-xs text-muted-foreground">Contoh chip: Avanza / Innova, Maks. 4 Pax + 3 Koper, Include Driver + BBM</p>
+                  </div>
+                ) : null}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {(['include', 'exclude'] as const).map((type) => (
                   <div key={type} className="p-4 rounded-md border border-border space-y-2">
                     <div className="flex items-center justify-between">
@@ -841,6 +892,7 @@ export const AdminPackagesPage: React.FC = () => {
                     ))}
                   </div>
                 ))}
+                </div>
               </div>
 
               {/* Toggles */}

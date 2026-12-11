@@ -95,7 +95,7 @@ export function Modal({
                 disabled={disableClose}
                 className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <X aria-hidden="true" className="size-5" />
+                <X aria-hidden="true" className="w-5 h-5 shrink-0" strokeWidth={1.75} />
               </button>
             </Dialog.Close>
           </header>

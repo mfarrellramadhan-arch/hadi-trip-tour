@@ -1,11 +1,13 @@
-import { Instagram, Mail, MapPin, MessageCircle, type LucideIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { Mail, MapPin } from 'lucide-react';
+import { InstagramIcon, WhatsAppIcon } from './icons/BrandIcons';
 import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 import { Button, Card } from './ui';
 import { PublicReveal } from './PublicReveal';
 import { formatWhatsAppDisplay } from '../lib/format';
 
 interface ContactItem {
-  icon: LucideIcon;
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   label: string;
   value: string;
   href?: string;
@@ -32,7 +34,7 @@ export function ConsultationBanner() {
   const email = settings?.email?.trim() || 'info@haditrip.com';
   const contactItems: ContactItem[] = [
     {
-      icon: MessageCircle,
+      icon: WhatsAppIcon,
       label: 'WhatsApp',
       value: formatWhatsAppDisplay(settings?.whatsapp_number),
       href: whatsappUrl,
@@ -46,7 +48,7 @@ export function ConsultationBanner() {
       breakAll: true,
     },
     {
-      icon: Instagram,
+      icon: InstagramIcon,
       label: 'Instagram',
       value: instagramHandle || 'Belum tersedia',
       href: instagramHandle ? instagramUrl : undefined,
@@ -61,7 +63,7 @@ export function ConsultationBanner() {
   ];
 
   return (
-    <section id="kontak" className="bg-background py-16 md:py-24">
+    <section id="kontak" className="scroll-mt-24 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
         <div className="grid grid-cols-1 items-start gap-8 rounded-3xl border border-border bg-surface p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
           <PublicReveal>
@@ -72,12 +74,12 @@ export function ConsultationBanner() {
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 <Button size="lg" onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}>
-                  <MessageCircle aria-hidden="true" className="size-4" />
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   Konsultasi Gratis via WhatsApp
                 </Button>
                 {instagramHandle ? (
                   <Button size="lg" variant="outline" onClick={() => window.open(instagramUrl, '_blank', 'noopener,noreferrer')}>
-                    <Instagram aria-hidden="true" className="size-4" />
+                    <InstagramIcon className="w-4 h-4 shrink-0" />
                     Instagram
                   </Button>
                 ) : null}
@@ -98,7 +100,7 @@ export function ConsultationBanner() {
                 {contactItems.map(({ icon: Icon, label, value, href, external, breakAll }) => (
                   <Card key={label} padding="sm" className="h-full min-w-0">
                     <div className="flex h-full items-start gap-3">
-                      <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
+                      <Icon aria-hidden="true" className="mt-0.5 w-5 h-5 shrink-0 text-primary" strokeWidth={1.75} />
                       <div className="min-w-0 flex-1">
                         <p className="text-caption text-tertiary-foreground">{label}</p>
                         {href ? (

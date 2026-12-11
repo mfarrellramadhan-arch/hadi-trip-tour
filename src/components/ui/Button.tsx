@@ -77,7 +77,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       className={buttonStyles({ variant, size, className })}
     >
       {isLoading ? (
-        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+        <LoaderCircle aria-hidden="true" className="w-4 h-4 shrink-0 animate-spin" strokeWidth={1.75} />
       ) : null}
       {children}
     </button>

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
 import { PackageDetailPage } from './pages/PackageDetailPage.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.tsx';
 import { AdminLayout } from './components/admin/AdminLayout.tsx';
@@ -12,6 +13,7 @@ import { ToastProvider } from './components/admin/ToastContext.tsx';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage.tsx';
 import { AdminOverviewPage } from './pages/admin/AdminOverviewPage.tsx';
 import { AdminPackagesPage } from './pages/admin/AdminPackagesPage.tsx';
+import { AdminShuttlePage } from './pages/admin/AdminShuttlePage.tsx';
 import { AdminBookingsPage } from './pages/admin/AdminBookingsPage.tsx';
 import { AdminTestimonialsPage } from './pages/admin/AdminTestimonialsPage.tsx';
 import { AdminGalleryPage } from './pages/admin/AdminGalleryPage.tsx';
@@ -28,7 +30,8 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
       <HelmetProvider>
         <ToastProvider>
           <BrowserRouter>
@@ -47,6 +50,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<AdminOverviewPage />} />
                   <Route path="packages" element={<AdminPackagesPage />} />
+                  <Route path="shuttle" element={<AdminShuttlePage />} />
                   <Route path="bookings" element={<AdminBookingsPage />} />
                   <Route path="testimonials" element={<AdminTestimonialsPage />} />
                   <Route path="gallery" element={<AdminGalleryPage />} />
@@ -60,6 +64,7 @@ createRoot(document.getElementById('root')!).render(
           </BrowserRouter>
         </ToastProvider>
       </HelmetProvider>
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>
 );

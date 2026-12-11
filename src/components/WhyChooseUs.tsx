@@ -11,7 +11,7 @@ const benefits = [
 
 export function WhyChooseUs() {
   return (
-    <section id="keunggulan" className="border-y border-border bg-surface py-16 md:py-24">
+    <section id="keunggulan" className="scroll-mt-24 border-y border-border bg-surface py-16 md:py-24">
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-5 md:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 xl:px-20">
         <PublicReveal>
           <div>
@@ -24,7 +24,7 @@ export function WhyChooseUs() {
             <PublicReveal key={title} delay={index * 75}>
               <Card className="flex h-full gap-4">
                 <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary">
-                  <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
+                  <Icon aria-hidden="true" className="w-6 h-6 shrink-0" strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0 space-y-2">
                   <h3 className="font-heading text-h4 text-foreground">{title}</h3>

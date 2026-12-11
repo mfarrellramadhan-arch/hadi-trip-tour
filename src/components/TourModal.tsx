@@ -1,6 +1,8 @@
-import { Check, Clock3, MapPin, X } from 'lucide-react';
-import type { TourPackageWithGalleries, ItineraryDay, PackageFacilities } from '../services/packageService';
+import { useState } from 'react';
+import { Check, X } from 'lucide-react';
+import { buildPackagePhotos, type TourPackageWithGalleries, type ItineraryDay, type PackageFacilities } from '../services/packageService';
 import { formatRupiah } from '../lib/format';
+import { PackageGallerySlider } from './PackageGallerySlider';
 import { Badge, Button, Card, Modal } from './ui';
 
 interface TourModalProps {
@@ -11,31 +13,38 @@ interface TourModalProps {
 }
 
 export function TourModal({ tour, isOpen, onClose, onBookNow }: TourModalProps) {
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
   if (!isOpen || !tour) return null;
 
+  const isShuttle = tour.service_type === 'shuttle';
   const facilities = normalizeFacilities(tour.facilities);
   const itinerary = normalizeItinerary(tour.itinerary);
-  const hasDiscount = tour.discount_price !== null && tour.discount_price < tour.price;
-  const displayPrice = hasDiscount ? tour.discount_price as number : tour.price;
-  const galleries = [...tour.package_galleries].sort((a, b) => a.sort_order - b.sort_order);
-  const photos = [tour.thumbnail_url, ...galleries.map((gallery) => gallery.image_url)].filter((url): url is string => Boolean(url));
-  const fallbackImage = '/images/figma/figma-public-hero.png';
+  const basePrice = tour.price ?? 0;
+  const hasDiscount = !isShuttle && tour.discount_price != null && tour.discount_price < basePrice;
+  const displayPrice = hasDiscount ? (tour.discount_price ?? basePrice) : basePrice;
+  const photos = buildPackagePhotos(tour.thumbnail_url, tour.package_galleries);
+  const shuttleBadge = tour.promo_label?.trim() || 'Antar Jemput';
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      disableClose={isLightboxOpen}
       title={tour.title}
-      description={`${tour.destination} · ${tour.duration_days} hari`}
+      description={isShuttle ? tour.destination : `${tour.destination} · ${tour.duration_days} hari`}
       size="lg"
       className="sm:max-w-[1120px]"
-      closeLabel="Tutup detail paket"
+      closeLabel={isShuttle ? 'Tutup detail rute' : 'Tutup detail paket'}
       footer={(
         <div className="flex w-full items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-caption text-muted-foreground">Harga per orang</p>
+            <p className="text-caption text-muted-foreground">{isShuttle ? 'Tarif flat' : 'Harga per orang'}</p>
             {hasDiscount ? <p className="text-body-s text-tertiary-foreground line-through tabular-nums">{formatRupiah(tour.price)}</p> : null}
-            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">{formatRupiah(displayPrice)}</p>
+            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">
+              {formatRupiah(displayPrice)}{' '}
+              {isShuttle ? <span className="text-caption font-medium text-muted-foreground">/ mobil</span> : null}
+            </p>
           </div>
           <Button size="md" className="sm:h-[52px] sm:px-7" onClick={() => onBookNow(tour)}>
             <span className="sm:hidden">Pesan</span>
@@ -44,49 +53,52 @@ export function TourModal({ tour, isOpen, onClose, onBookNow }: TourModalProps) 
         </div>
       )}
     >
-      <div className="space-y-8">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:row-span-2 sm:aspect-auto sm:min-h-[360px]">
-            <img src={photos[0] || fallbackImage} alt={`Paket wisata ${tour.destination}: ${tour.title}`} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
-            {tour.is_featured ? <Badge variant="featured" className="absolute left-4 top-4">Unggulan</Badge> : null}
-          </div>
-          {photos.slice(1, 3).map((photo, index) => (
-            <div key={`${tour.id}-gallery-${index}`} className="relative hidden aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:block">
-              <img src={photo} alt={`${tour.title} di ${tour.destination}, foto ${index + 2}`} className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
-            </div>
-          ))}
-        </div>
+      <div className="w-full space-y-5 pb-6">
+        <PackageGallerySlider
+          photos={photos}
+          altPrefix={`Paket wisata ${tour.destination}: ${tour.title}`}
+          onLightboxChange={setIsLightboxOpen}
+          badge={
+            isShuttle ? (
+              <Badge variant="default">{shuttleBadge}</Badge>
+            ) : tour.is_featured ? (
+              <Badge variant="featured">Unggulan</Badge>
+            ) : undefined
+          }
+        />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(240px,0.6fr)]">
-          <div className="min-w-0 space-y-8">
-            <section className="space-y-3">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body-s text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><MapPin aria-hidden="true" className="size-4 text-primary" />{tour.destination}</span>
-                <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-primary" />{tour.duration_days} hari</span>
-              </div>
-              {tour.summary ? <p className="max-w-prose text-body-m text-muted-foreground">{tour.summary}</p> : null}
-            </section>
+        {tour.summary ? (
+          <section>
+            <p className="text-body-m leading-relaxed text-muted-foreground">{tour.summary}</p>
+          </section>
+        ) : null}
 
-            {itinerary.length > 0 ? (
-              <section className="space-y-4">
-                <div>
-                  <p className="text-caption font-semibold uppercase tracking-[0.04em] text-primary">Rencana perjalanan</p>
-                  <h3 className="mt-1 font-heading text-h4 text-foreground">Itinerary</h3>
-                </div>
-                <div className="space-y-3">
-                  {itinerary.map((step, index) => <ItineraryCard key={`${step.day}-${index}`} step={step} />)}
-                </div>
-              </section>
+        {(facilities.include.length > 0 || facilities.exclude.length > 0) ? (
+          <div className="space-y-4">
+            {facilities.include.length ? (
+              <FacilityList
+                title={isShuttle ? 'Spesifikasi Unit & Layanan' : 'Sudah Termasuk'}
+                items={facilities.include}
+                included
+              />
+            ) : null}
+            {facilities.exclude.length ? (
+              <FacilityList title="Belum Termasuk" items={facilities.exclude} />
             ) : null}
           </div>
+        ) : null}
 
-          {(facilities.include.length > 0 || facilities.exclude.length > 0) ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              {facilities.include.length ? <FacilityList title="Sudah Termasuk" items={facilities.include} included /> : null}
-              {facilities.exclude.length ? <FacilityList title="Belum Termasuk" items={facilities.exclude} /> : null}
+        {itinerary.length > 0 ? (
+          <section className="space-y-4">
+            <div>
+              <p className="text-caption font-semibold uppercase tracking-[0.04em] text-primary">Rencana perjalanan</p>
+              <h3 className="mt-1 font-heading text-h4 text-foreground">Jadwal Perjalanan (Itinerary)</h3>
             </div>
-          ) : null}
-        </div>
+            <div className="space-y-3">
+              {itinerary.map((step, index) => <ItineraryCard key={`${step.day}-${index}`} step={step} />)}
+            </div>
+          </section>
+        ) : null}
       </div>
     </Modal>
   );
@@ -110,10 +122,10 @@ function FacilityList({ title, items, included = false }: { title: string; items
   return (
     <Card padding="sm">
       <h3 className="font-heading text-label text-foreground">{title}</h3>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {items.map((item, index) => (
           <li key={`${title}-${index}`} className="flex items-start gap-2 text-body-s text-muted-foreground">
-            {included ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success-fg" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger-fg" />}
+            {included ? <Check aria-hidden="true" className="mt-0.5 w-4 h-4 shrink-0 text-success-fg" strokeWidth={1.75} /> : <X aria-hidden="true" className="mt-0.5 w-4 h-4 shrink-0 text-danger-fg" strokeWidth={1.75} />}
             <span>{item}</span>
           </li>
         ))}

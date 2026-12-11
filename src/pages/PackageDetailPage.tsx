@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Check, Clock3, MapPin, MessageCircle, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock3, MapPin, X } from 'lucide-react';
+import { WhatsAppIcon } from '../components/icons/BrandIcons';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SeoHead } from '../components/SeoHead';
 import { PackageBookingModal } from '../components/PackageBookingModal';
+import { PackageGallerySlider } from '../components/PackageGallerySlider';
 import { Badge, Button, Card, buttonStyles } from '../components/ui';
-import { getPackageBySlug, type ItineraryDay, type PackageFacilities, type TourPackageWithGalleries } from '../services/packageService';
+import { buildPackagePhotos, getPackageBySlug, type ItineraryDay, type PackageFacilities, type TourPackageWithGalleries } from '../services/packageService';
 import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 import { formatRupiah } from '../lib/format';
 import {
@@ -23,9 +25,14 @@ import {
 
 export function PackageDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const { data: settings } = usePublicSettings();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const { data: tour, isLoading, isError, refetch } = useQuery({
     queryKey: ['public-package-detail', slug],
@@ -38,8 +45,8 @@ export function PackageDetailPage() {
   const referencePrice = tour
     ? tour.original_price != null && tour.original_price > displayPrice
       ? tour.original_price
-      : tour.discount_price !== null && tour.discount_price < tour.price
-        ? tour.price
+      : tour.discount_price != null && tour.discount_price < (tour.price ?? 0)
+        ? (tour.price ?? 0)
         : null
     : null;
   const galleries = useMemo(
@@ -47,8 +54,8 @@ export function PackageDetailPage() {
     [tour],
   );
   const photos = useMemo(
-    () => [tour?.thumbnail_url, ...galleries.map((gallery) => gallery.image_url)].filter((url): url is string => Boolean(url)),
-    [tour, galleries],
+    () => buildPackagePhotos(tour?.thumbnail_url, galleries),
+    [tour?.thumbnail_url, galleries],
   );
   const itinerary = normalizeItinerary(tour?.itinerary);
   const facilities = normalizeFacilities(tour?.facilities);
@@ -161,42 +168,33 @@ export function PackageDetailPage() {
       <main className="mx-auto max-w-[1280px] px-5 py-8 md:px-8 md:py-12 xl:px-20">
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-body-s text-muted-foreground">
           <Link to="/" className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <ArrowLeft aria-hidden="true" className="size-4" />
+            <ArrowLeft aria-hidden="true" className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             Beranda
           </Link>
           <span aria-hidden="true">/</span>
           <span className="truncate">{tour.title}</span>
         </nav>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:row-span-2 sm:aspect-auto sm:min-h-[420px]">
-            <img
-              src={photos[0] || '/images/figma/figma-public-hero.png'}
-              alt={`Paket wisata ${tour.destination}: ${tour.title}`}
-              className="absolute inset-0 size-full object-cover"
-              onError={(event) => { event.currentTarget.src = '/images/figma/figma-public-hero.png'; }}
-            />
-            {tour.is_featured ? <Badge variant="featured" className="absolute left-4 top-4">Unggulan</Badge> : null}
-          </div>
-          {photos.slice(1, 3).map((photo, index) => (
-            <div key={`${tour.id}-detail-photo-${index}`} className="relative hidden aspect-[4/3] overflow-hidden rounded-lg border border-border bg-subtle sm:block">
-              <img
-                src={photo}
-                alt={`${tour.title} di ${tour.destination}, foto ${index + 2}`}
-                className="absolute inset-0 size-full object-cover"
-                loading="lazy"
-                onError={(event) => { event.currentTarget.src = '/images/figma/figma-public-hero.png'; }}
-              />
-            </div>
-          ))}
-        </div>
+        <PackageGallerySlider
+          photos={photos}
+          altPrefix={`Paket wisata ${tour.destination}: ${tour.title}`}
+          badge={
+            tour.service_type === 'shuttle' ? (
+              <Badge variant="default">{tour.promo_label?.trim() || 'Antar Jemput'}</Badge>
+            ) : tour.is_featured ? (
+              <Badge variant="featured">Unggulan</Badge>
+            ) : undefined
+          }
+        />
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.5fr)]">
           <div className="min-w-0 space-y-8">
             <section className="space-y-4">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body-s text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><MapPin aria-hidden="true" className="size-4 text-primary" />{tour.destination}</span>
-                <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-primary" />{tour.duration_days} hari</span>
+                <span className="inline-flex items-center gap-2"><MapPin aria-hidden="true" className="w-4 h-4 shrink-0 text-primary" strokeWidth={1.75} />{tour.destination}</span>
+                {tour.service_type !== 'shuttle' ? (
+                  <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="w-4 h-4 shrink-0 text-primary" strokeWidth={1.75} />{tour.duration_days} hari</span>
+                ) : null}
               </div>
               <h1 className="font-heading text-[32px] leading-[1.15] font-bold tracking-tight text-foreground md:text-h1">{tour.title}</h1>
               {tour.summary ? <p className="max-w-prose text-body-m text-muted-foreground">{tour.summary}</p> : null}
@@ -230,9 +228,14 @@ export function PackageDetailPage() {
             ) : null}
 
             {(facilities.include.length > 0 || facilities.exclude.length > 0) ? (
-              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Fasilitas paket">
-                {facilities.include.length ? <FacilityList title="Sudah Termasuk" items={facilities.include} included /> : null}
-                {facilities.exclude.length ? <FacilityList title="Belum Termasuk" items={facilities.exclude} /> : null}
+              <section className="space-y-3" aria-label={tour.service_type === 'shuttle' ? 'Spesifikasi Armada & Layanan' : 'Fasilitas paket'}>
+                {tour.service_type === 'shuttle' ? (
+                  <h2 className="font-heading text-h3 text-foreground">Spesifikasi Armada &amp; Layanan</h2>
+                ) : null}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {facilities.include.length ? <FacilityList title={tour.service_type === 'shuttle' ? 'Spesifikasi & Layanan Termasuk' : 'Sudah Termasuk'} items={facilities.include} included /> : null}
+                  {facilities.exclude.length ? <FacilityList title="Belum Termasuk" items={facilities.exclude} /> : null}
+                </div>
               </section>
             ) : null}
 
@@ -258,13 +261,16 @@ export function PackageDetailPage() {
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <Card padding="md" className="space-y-4">
               <div>
-                <p className="text-caption text-tertiary-foreground">Harga per orang</p>
+                <p className="text-caption text-tertiary-foreground">{tour.service_type === 'shuttle' ? 'Tarif flat per mobil' : 'Harga per orang'}</p>
                 {referencePrice != null ? <p className="text-body-s text-tertiary-foreground line-through tabular-nums">{formatRupiah(referencePrice)}</p> : null}
-                <p className="font-body text-[28px] font-bold leading-9 text-foreground tabular-nums">{formatRupiah(displayPrice)}</p>
+                <p className="font-body text-[28px] font-bold leading-9 text-foreground tabular-nums">
+                  {formatRupiah(displayPrice)}
+                  {tour.service_type === 'shuttle' ? <span className="text-body-s font-normal text-muted-foreground"> / Mobil</span> : null}
+                </p>
               </div>
               <Button className="w-full" size="lg" onClick={() => setIsBookingOpen(true)}>Pesan Sekarang</Button>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: 'outline', size: 'lg', className: 'w-full' })}>
-                <MessageCircle aria-hidden="true" className="size-4" />
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 Tanya via WhatsApp
               </a>
               <p className="text-caption text-muted-foreground">Harga dapat menyesuaikan jumlah peserta dan tanggal keberangkatan. Tim kami siap membantu konsultasi gratis.</p>
@@ -276,8 +282,11 @@ export function PackageDetailPage() {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 lg:hidden">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-caption text-muted-foreground">Harga per orang</p>
-            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">{formatRupiah(displayPrice)}</p>
+            <p className="text-caption text-muted-foreground">{tour.service_type === 'shuttle' ? 'Tarif flat per mobil' : 'Harga per orang'}</p>
+            <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">
+              {formatRupiah(displayPrice)}
+              {tour.service_type === 'shuttle' ? <span className="text-caption font-normal text-muted-foreground"> / Mobil</span> : null}
+            </p>
           </div>
           <Button onClick={() => setIsBookingOpen(true)}>Pesan Sekarang</Button>
         </div>
@@ -301,7 +310,7 @@ function FacilityList({ title, items, included = false }: { title: string; items
       <ul className="mt-3 space-y-2">
         {items.map((item, index) => (
           <li key={`${title}-${index}`} className="flex items-start gap-2 text-body-s text-muted-foreground">
-            {included ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success-fg" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger-fg" />}
+            {included ? <Check aria-hidden="true" className="mt-0.5 w-4 h-4 shrink-0 text-success-fg" strokeWidth={1.75} /> : <X aria-hidden="true" className="mt-0.5 w-4 h-4 shrink-0 text-danger-fg" strokeWidth={1.75} />}
             <span>{item}</span>
           </li>
         ))}

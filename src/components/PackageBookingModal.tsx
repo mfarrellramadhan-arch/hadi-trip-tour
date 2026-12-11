@@ -21,6 +21,10 @@ const bookingSchema = z.object({
   customer_whatsapp: z.string().trim().min(8, 'Nomor WhatsApp tidak valid.'),
   pax_count: z.coerce.number().int().min(1, 'Jumlah peserta minimal 1.'),
   departure_date: z.string().min(1, 'Pilih tanggal keberangkatan.'),
+  pickup_dropoff: z.string().optional(),
+  pickup_time: z.string().optional(),
+  flight_number: z.string().optional(),
+  luggage_count: z.coerce.number().int().min(0).optional(),
   notes: z.string().optional(),
 });
 
@@ -44,6 +48,10 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
       customer_whatsapp: '',
       pax_count: 1,
       departure_date: today,
+      pickup_dropoff: '',
+      pickup_time: '',
+      flight_number: '',
+      luggage_count: 1,
       notes: '',
     },
   });
@@ -52,8 +60,9 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
   const selectedId = form.watch('package_id');
   const paxCount = Number(form.watch('pax_count') || 1);
   const currentPackage = packages.find((item) => item.id === selectedId) ?? selectedPackage;
+  const isShuttle = currentPackage?.service_type === 'shuttle';
   const unitPrice = currentPackage?.discount_price ?? currentPackage?.price ?? 0;
-  const totalPrice = unitPrice * paxCount;
+  const totalPrice = isShuttle ? unitPrice : unitPrice * paxCount;
 
   const bookingMutation = useMutation({
     mutationFn: createPublicBooking,
@@ -61,15 +70,32 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
       const bookedPackage =
         booking.tour_packages ?? packages.find((item) => item.id === variables.package_id) ?? currentPackage;
       const packageName = bookedPackage?.title ?? 'Paket wisata';
-      const message = [
-        'Halo Hadi Trip, saya ingin mengonfirmasi pemesanan paket wisata.',
-        `Nama pemesan: ${variables.customer_name}`,
-        `Kode booking: ${booking.booking_code}`,
-        `Paket: ${packageName}`,
-        `Jumlah peserta: ${variables.pax_count ?? 1} orang`,
-        `Tanggal keberangkatan: ${formatDateLong(variables.departure_date)}`,
-        `Estimasi total biaya: ${formatRupiah(variables.total_price)}`,
-      ].join('\n');
+      const shuttleMode =
+        (bookedPackage && 'service_type' in bookedPackage ? bookedPackage.service_type === 'shuttle' : false) ||
+        isShuttle;
+      const currentValues = form.getValues();
+      const message = shuttleMode
+        ? [
+            'Halo Hadi Trip, saya ingin memesan layanan *Antar Jemput Bandara / Stasiun*.',
+            `Kode booking: ${booking.booking_code}`,
+            `Nama pemesan: ${variables.customer_name}`,
+            `Rute / Layanan: ${packageName}`,
+            `Titik Jemput & Tujuan: ${currentValues.pickup_dropoff?.trim() || '-'}`,
+            `Tanggal & Jam Jemput: ${formatDateLong(variables.departure_date)}${currentValues.pickup_time ? ` pukul ${currentValues.pickup_time}` : ''}`,
+            ...(currentValues.flight_number?.trim() ? [`No. Penerbangan / Kereta: ${currentValues.flight_number.trim()}`] : []),
+            `Jumlah Penumpang & Koper: ${variables.pax_count ?? 1} orang, ${currentValues.luggage_count ?? 0} koper`,
+            `Tarif Flat per Mobil: ${formatRupiah(variables.total_price)}`,
+            ...(currentValues.notes?.trim() ? [`Catatan: ${currentValues.notes.trim()}`] : []),
+          ].join('\n')
+        : [
+            'Halo Hadi Trip, saya ingin mengonfirmasi pemesanan paket wisata.',
+            `Nama pemesan: ${variables.customer_name}`,
+            `Kode booking: ${booking.booking_code}`,
+            `Paket: ${packageName}`,
+            `Jumlah peserta: ${variables.pax_count ?? 1} orang`,
+            `Tanggal keberangkatan: ${formatDateLong(variables.departure_date)}`,
+            `Estimasi total biaya: ${formatRupiah(variables.total_price)}`,
+          ].join('\n');
 
       setSuccessData({
         bookingCode: booking.booking_code,
@@ -114,13 +140,25 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
+      const compiledNotes = isShuttle
+        ? [
+            values.pickup_dropoff?.trim() ? `Rute: ${values.pickup_dropoff.trim()}` : null,
+            values.pickup_time ? `Jam Jemput: ${values.pickup_time}` : null,
+            values.flight_number?.trim() ? `No. Penerbangan/Kereta: ${values.flight_number.trim()}` : null,
+            `Koper: ${values.luggage_count ?? 0}`,
+            values.notes?.trim() ? `Catatan: ${values.notes.trim()}` : null,
+          ]
+            .filter(Boolean)
+            .join(' | ')
+        : values.notes?.trim() || null;
+
       await bookingMutation.mutateAsync({
         package_id: values.package_id,
         customer_name: values.customer_name.trim(),
         customer_whatsapp: values.customer_whatsapp.trim(),
         pax_count: values.pax_count,
         departure_date: values.departure_date,
-        notes: values.notes?.trim() || null,
+        notes: compiledNotes || null,
         total_price: totalPrice,
       });
     } catch {
@@ -139,7 +177,7 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
   ) : (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-caption text-muted-foreground">Estimasi total · {paxCount} peserta</p>
+        <p className="text-caption text-muted-foreground">{isShuttle ? 'Tarif flat per mobil' : `Estimasi total · ${paxCount} peserta`}</p>
         <p className="font-body text-[20px] font-bold leading-7 text-foreground tabular-nums">{formatRupiah(totalPrice)}</p>
       </div>
       <Button type="submit" form="tour-booking-form" size="md" className="sm:h-[52px] sm:px-7" isLoading={isPending}>
@@ -234,7 +272,7 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
                 name="pax_count"
                 render={({ field }) => (
                   <div className="flex min-w-0 flex-col gap-2">
-                    <label htmlFor="pax-count" className="text-label text-foreground">Jumlah peserta</label>
+                    <label htmlFor="pax-count" className="text-label text-foreground">{isShuttle ? 'Jumlah Penumpang' : 'Jumlah peserta'}</label>
                     <div className="flex min-w-0 items-center gap-2">
                       <Button
                         type="button"
@@ -279,12 +317,48 @@ export function PackageBookingModal({ packages, selectedPackage, onClose }: Pack
                 id="departure-date"
                 type="date"
                 min={today}
-                label="Tanggal keberangkatan"
+                label={isShuttle ? 'Tanggal Jemput' : 'Tanggal keberangkatan'}
                 disabled={isPending}
                 {...form.register('departure_date')}
                 error={fieldErrors.departure_date?.message}
               />
             </div>
+            {isShuttle ? (
+              <>
+                <Input
+                  id="pickup-dropoff"
+                  label="Alamat / Titik Jemput & Tujuan Spesifik"
+                  placeholder="Contoh: Terminal 1 Bandara Juanda ke Hotel Tunjungan"
+                  disabled={isPending}
+                  {...form.register('pickup_dropoff')}
+                />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <Input
+                    id="pickup-time"
+                    type="time"
+                    label="Jam Jemput / Landing"
+                    disabled={isPending}
+                    {...form.register('pickup_time')}
+                  />
+                  <Input
+                    id="flight-number"
+                    label="No. Penerbangan / Kereta (opsional)"
+                    placeholder="Contoh: GA-312"
+                    disabled={isPending}
+                    {...form.register('flight_number')}
+                  />
+                  <Input
+                    id="luggage-count"
+                    type="number"
+                    min="0"
+                    inputMode="numeric"
+                    label="Jumlah Koper"
+                    disabled={isPending}
+                    {...form.register('luggage_count')}
+                  />
+                </div>
+              </>
+            ) : null}
             <Textarea
               id="booking-notes"
               label="Catatan perjalanan (opsional)"

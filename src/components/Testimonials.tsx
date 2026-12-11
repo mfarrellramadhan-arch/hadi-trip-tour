@@ -11,7 +11,7 @@ export function Testimonials() {
   });
 
   return (
-    <section id="testimoni" className="bg-background py-16 md:py-24">
+    <section id="testimoni" className="scroll-mt-24 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-[1280px] px-5 md:px-8 xl:px-20">
         <PublicReveal>
           <div className="mb-8 md:mb-10">
@@ -41,7 +41,12 @@ export function Testimonials() {
                   <div className="flex flex-1 flex-col gap-5 p-6">
                     <div className="flex gap-1" aria-label={`Rating ${review.rating} dari 5`}>
                       {Array.from({ length: 5 }, (_, starIndex) => (
-                        <Star key={starIndex} aria-hidden="true" className={`size-4 ${starIndex < review.rating ? 'fill-star text-star' : 'text-border-strong'}`} strokeWidth={1.5} />
+                        <Star
+                          key={starIndex}
+                          aria-hidden="true"
+                          className={`w-4 h-4 shrink-0 ${starIndex < review.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`}
+                          strokeWidth={1.75}
+                        />
                       ))}
                     </div>
                     <p className="text-body-m text-foreground">“{review.review_text}”</p>

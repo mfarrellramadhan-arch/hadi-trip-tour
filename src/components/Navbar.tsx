@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { WhatsAppIcon } from './icons/BrandIcons';
 import { usePublicSettings, getWhatsAppUrl } from '../hooks/usePublicSettings';
 import { Button } from './ui';
 
 const links = [
   { label: 'Paket', href: '/#paket-wisata' },
+  { label: 'Antar Jemput', href: '/#antar-jemput' },
   { label: 'Mengapa Kami', href: '/#keunggulan' },
   { label: 'Galeri', href: '/#galeri' },
   { label: 'Testimoni', href: '/#testimoni' },
@@ -45,6 +47,7 @@ export function Navbar() {
         </nav>
         <div className="hidden lg:block">
           <Button size="md" onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}>
+            <WhatsAppIcon className="w-4 h-4 shrink-0" />
             Chat WhatsApp
           </Button>
         </div>
@@ -57,9 +60,9 @@ export function Navbar() {
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? (
-            <X aria-hidden="true" className="h-5 w-5 shrink-0 text-foreground" />
+            <X aria-hidden="true" className="w-5 h-5 shrink-0 text-foreground" strokeWidth={1.75} />
           ) : (
-            <Menu aria-hidden="true" className="h-5 w-5 shrink-0 text-foreground" />
+            <Menu aria-hidden="true" className="w-5 h-5 shrink-0 text-foreground" strokeWidth={1.75} />
           )}
         </Button>
       </div>
@@ -72,6 +75,7 @@ export function Navbar() {
               </a>
             ))}
             <Button className="mt-3 w-full" onClick={() => { closeMenu(); window.open(whatsappUrl, '_blank', 'noopener,noreferrer'); }}>
+              <WhatsAppIcon className="w-5 h-5 shrink-0" />
               Chat WhatsApp
             </Button>
           </div>

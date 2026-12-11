@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Map, Clock, CheckCircle2, Wallet, ArrowRight } from 'lucide-react';
+import { Map, Car, Clock, CheckCircle2, Wallet, ArrowRight } from 'lucide-react';
 import { getAllPackages } from '../../services/packageService';
 import { getAllBookings } from '../../services/bookingService';
 import { formatRupiah } from '../../lib/format';
@@ -20,7 +20,10 @@ export const AdminOverviewPage: React.FC = () => {
 
   const isLoading = loadingPackages || loadingBookings;
 
-  const activePackagesCount = packages.filter((p) => p.is_active).length;
+  const tourPackages = packages.filter((p) => (p.service_type || 'tour') === 'tour');
+  const activePackagesCount = tourPackages.filter((p) => p.is_active).length;
+  const shuttlePackages = packages.filter((p) => p.service_type === 'shuttle');
+  const activeShuttleCount = shuttlePackages.filter((p) => p.is_active).length;
   const pendingBookingsCount = bookings.filter((b) => b.booking_status === 'pending').length;
   const confirmedBookingsCount = bookings.filter((b) => b.booking_status === 'confirmed').length;
   const paidRevenue = bookings
@@ -31,9 +34,15 @@ export const AdminOverviewPage: React.FC = () => {
 
   const stats = [
     {
-      label: 'Total Paket Aktif',
+      label: 'Paket Wisata Aktif',
       value: String(activePackagesCount),
       icon: Map,
+      accent: 'bg-subtle text-foreground',
+    },
+    {
+      label: 'Rute Antar Jemput',
+      value: `${activeShuttleCount} / ${shuttlePackages.length} Aktif`,
+      icon: Car,
       accent: 'bg-subtle text-foreground',
     },
     {
@@ -73,9 +82,9 @@ export const AdminOverviewPage: React.FC = () => {
       )}
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {isLoading
-          ? Array.from({ length: 4 }).map((_, i) => (
+          ? Array.from({ length: 5 }).map((_, i) => (
               <Card key={i} padding="md" className="animate-pulse">
                 <div className="mb-3 h-4 w-28 rounded-sm bg-subtle" />
                 <div className="h-7 w-24 rounded-sm bg-subtle" />
@@ -92,7 +101,7 @@ export const AdminOverviewPage: React.FC = () => {
                     <p className="mt-2 break-words text-h4 font-semibold tabular-nums text-foreground">{item.value}</p>
                   </div>
                   <div className={`flex size-11 shrink-0 items-center justify-center rounded-md ${item.accent}`}>
-                    <Icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                    <Icon aria-hidden="true" className="w-6 h-6 shrink-0" strokeWidth={1.75} />
                   </div>
                 </Card>
               );

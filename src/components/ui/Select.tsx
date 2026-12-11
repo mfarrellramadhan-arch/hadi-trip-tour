@@ -85,7 +85,7 @@ export function Select({
         >
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon asChild>
-            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronDown aria-hidden="true" className="w-4 h-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
         <SelectPrimitive.Portal>
@@ -109,7 +109,7 @@ export function Select({
                     {option.label}
                   </SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className="absolute right-3 inline-flex items-center">
-                    <Check aria-hidden="true" className="size-4 text-primary" />
+                    <Check aria-hidden="true" className="w-4 h-4 shrink-0 text-primary" strokeWidth={1.75} />
                   </SelectPrimitive.ItemIndicator>
                 </SelectPrimitive.Item>
               ))}

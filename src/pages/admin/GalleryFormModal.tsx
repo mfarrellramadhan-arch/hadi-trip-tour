@@ -82,7 +82,7 @@ export function GalleryFormModal({ isOpen, item, packages, isSaving, onClose, on
               <img src={previewUrl} alt="Pratinjau foto galeri" className="max-h-64 w-full object-contain" />
             ) : (
               <span className="flex flex-col items-center gap-2 p-6 text-muted-foreground">
-                <ImagePlus aria-hidden="true" className="size-8 text-primary" strokeWidth={1.5} />
+                <ImagePlus aria-hidden="true" className="w-8 h-8 shrink-0 text-primary" strokeWidth={1.75} />
                 <span className="text-body-s">Pilih foto untuk melihat pratinjau</span>
               </span>
             )}
