@@ -63,7 +63,12 @@ export function PackageDetailPage() {
   if (isLoading) {
     return (
       <>
-        <SeoHead title={`Memuat Paket Wisata | ${SITE_NAME}`} canonical={packageDetailPath(slug)} noIndex />
+        <SeoHead
+          title={`Detail Paket Wisata & Layanan | ${SITE_NAME}`}
+          description="Informasi lengkap paket wisata, itinerary perjalanan, fasilitas, dan harga terbaik dari Hadi Trip Indonesia."
+          canonical={packageDetailPath(slug)}
+          noIndex={false}
+        />
         <DetailSkeleton />
       </>
     );
